@@ -359,14 +359,6 @@
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-
-  .theme-morph,
-  .theme-morph *:not(canvas) {
-    transition-duration: 0ms;
-  }
-}
-
 /**
  * Beta gating.
  *
@@ -404,6 +396,11 @@ html.beta [data-beta-off-only] {
   a:active,
   button:active {
     @apply opacity-60 md:opacity-100;
+  }
+
+  :where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }
 
@@ -553,37 +550,6 @@ html.dark .lvcn-create-preview-stage,
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-
-  /*
-   * Reduced motion removes the animation, never the state change: opacity still
-   * goes from 0 to 1, it just arrives immediately. Rules stay scoped to
-   * decorative motion — focus rings, hover colour feedback and open/close state
-   * are intentionally left alone.
-   */
-  [data-preview-frame] {
-    transition-duration: 0ms;
-  }
-
-  /* Viewport switcher width easing in the block gallery. */
-  [data-preview-viewport] {
-    transition-duration: 0ms;
-  }
-
-  /* Decorative entrances/exits (tw-animate-css) land on their end state at once. */
-  .animate-in,
-  .animate-out {
-    animation-duration: 1ms;
-    animation-delay: 0ms;
-  }
-
-  /* Loading placeholders stay visible; they only stop pulsing. */
-  [data-preview-skeleton],
-  .animate-pulse {
-    animation: none;
-  }
-}
-
 /* Modern polish: soft surfaces, focus rings, smooth motion. */
 :root {
   --shadow-soft: 0 1px 2px oklch(0 0 0 / 4%), 0 8px 24px -12px oklch(0 0 0 / 12%);
@@ -599,13 +565,6 @@ html {
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-@layer base {
-  :where(a, button, [role="button"], input, select, textarea, summary):focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 2px;
-  }
 }
 
 @layer components {
@@ -634,6 +593,39 @@ html {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .theme-morph,
+  .theme-morph *:not(canvas) {
+    transition-duration: 0ms;
+  }
+
+  /*
+   * Reduced motion removes the animation, never the state change: opacity still
+   * goes from 0 to 1, it just arrives immediately. Rules stay scoped to
+   * decorative motion — focus rings, hover colour feedback and open/close state
+   * are intentionally left alone.
+   */
+  [data-preview-frame] {
+    transition-duration: 0ms;
+  }
+
+  /* Viewport switcher width easing in the block gallery. */
+  [data-preview-viewport] {
+    transition-duration: 0ms;
+  }
+
+  /* Decorative entrances/exits (tw-animate-css) land on their end state at once. */
+  .animate-in,
+  .animate-out {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+
+  /* Loading placeholders stay visible; they only stop pulsing. */
+  [data-preview-skeleton],
+  .animate-pulse {
+    animation: none;
   }
 
   .surface-card,

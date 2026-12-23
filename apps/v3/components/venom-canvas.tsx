@@ -58,7 +58,7 @@ const ACCENT: Record<Scheme, Palette> = {
   },
 }
 
-const SPACING = 11
+const SPACING = 16
 const DOT_R = 1.1
 const IDLE_ALPHA = 0.5
 

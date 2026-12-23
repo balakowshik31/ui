@@ -348,6 +348,8 @@ function PreviewLoadingSkeleton() {
   )
 }
 
+const emptySubscribe = () => () => {}
+
 export function CreateCustomizer({ initialConfig }: { initialConfig: PresetConfig }) {
   const [config, setConfig] = React.useState<PresetConfig>(initialConfig)
   const [selectedEngine, setSelectedEngine] = React.useState<"nativewind" | "uniwind">("nativewind")
@@ -368,10 +370,11 @@ export function CreateCustomizer({ initialConfig }: { initialConfig: PresetConfi
     () => PRESET_STYLES.find((style) => sameConfig(config, SHADCN_DEFAULT_PRESETS[style])) ?? null,
     [config]
   )
-  const [mounted, setMounted] = React.useState(false)
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
+  const mounted = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
 
   const { resolvedTheme } = useTheme()
   const colorScheme: PreviewColorScheme = React.useMemo(() => {
