@@ -111,7 +111,7 @@ export interface ActiveAnimateConfig {
   states?: Partial<Record<ActiveState, ActiveStateConfig>>;
 }
 
-/** Preset name, utility string (e.g. 'fade-in slide-up duration-200'), config object, or alse. */
+/** Preset name, utility string (e.g. 'fade-in slide-up duration-200'), config object, or false. */
 export type MotionUtilityString = string & {};
 export type AnimateProp = false | MotionPresetName | MotionUtilityString | AnimateConfig;
 export type ActiveAnimateProp =

@@ -8,6 +8,7 @@ import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
+import "../global.css";
 import { useLvcnFonts } from '@/lib/lvcn-fonts';
 
 SplashScreen.preventAutoHideAsync();

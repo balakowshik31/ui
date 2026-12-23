@@ -21,7 +21,7 @@ import { ArrowRight } from "lucide-react-native"
 
 ## Use the `Icon` component with `as`
 
-Pass the icon **component** (not an element) to `as`. The `Icon` wrapper enables NativeWind `className` support (via `cssInterop`) and color inheritance.
+Pass the icon **component** (not an element) to `as`. The `Icon` wrapper enables NativeWind `className` support (via `cssInterop` on NativeWind and `withUniwind` on Uniwind) and color inheritance.
 
 **Incorrect:**
 
@@ -109,7 +109,7 @@ To color a standalone icon, use a semantic text token: `<Icon as={Info} classNam
 
 ## Sizing
 
-The `Icon` component defaults to `size={14}`. Override with the `size` prop or a `size-*` class (both work via `cssInterop`). Inside components that already size their icons (Button, Select, Checkbox, etc.), don't add sizing unless you specifically want a different size.
+The `Icon` component defaults to `size={14}`. Override with the `size` prop or a `size-*` class (both work via `cssInterop` on NativeWind or `withUniwind` on Uniwind). Inside components that already size their icons (Button, Select, Checkbox, etc.), don't add sizing unless you specifically want a different size.
 
 ```tsx
 <Icon as={Search} size={16} />

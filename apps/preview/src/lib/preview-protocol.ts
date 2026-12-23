@@ -1,7 +1,7 @@
 /**
  * `lvcn:*` preview handshake protocol — child (presenter) side of the contract.
  *
- * Mirror of `apps/v2/lib/preview-protocol.ts`. The message names, field names and
+ * Mirror of `apps/v3/lib/preview-protocol.ts`. The message names, field names and
  * timing constants in the two files must stay identical; the paired test in
  * `__tests__/preview-child.test.mjs` runs both machines against one another so a
  * drift breaks a test rather than a preview.
@@ -15,11 +15,33 @@
  * local-development situation, e.g. a stripped `Referrer-Policy` — the first
  * `lvcn:ready` hello is posted with a `*` target because it carries nothing but
  * its own message name. The origin is then *locked* to the origin of the first
- * validated parent message, and every later post uses that exact origin. So no
- * configuration or applied payload is ever broadcast with a wildcard target.
+ * validated parent message from an allowed host, and every later post uses that
+ * exact origin.
  */
 
-/** Message name constants. Keep in sync with the v2 mirror. */
+const ALLOWED_PARENT_ORIGIN_HOSTS = new Set([
+  'lvcn.vercel.app',
+  'lvcn.dev',
+  'localhost',
+  '127.0.0.1',
+  '[::1]',
+]);
+
+export function isAllowedParentOrigin(origin: string): boolean {
+  if (!origin) return false;
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
+    if (parsed.protocol === 'http:' && parsed.hostname !== 'localhost' && parsed.hostname !== '127.0.0.1' && parsed.hostname !== '[::1]') {
+      return false;
+    }
+    return ALLOWED_PARENT_ORIGIN_HOSTS.has(parsed.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/** Message name constants. Keep in sync with the v3 mirror. */
 export const READY_REQUEST_MESSAGE = 'lvcn:ready-request';
 export const READY_MESSAGE = 'lvcn:ready';
 export const READY_ACK_MESSAGE = 'lvcn:ready-ack';
@@ -228,6 +250,7 @@ export function createPreviewChild(options: PreviewChildOptions): PreviewChild {
     const parent = getParent();
     if (!parent || event.source !== parent) return;
     if (parentOrigin !== null && event.origin !== parentOrigin) return;
+    if (parentOrigin === null && !isAllowedParentOrigin(event.origin)) return;
 
     const data = event.data;
 

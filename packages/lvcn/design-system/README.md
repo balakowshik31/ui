@@ -43,7 +43,7 @@ Vendored snapshot date: 2026-09-01.
 - `wire-v1.json` is immutable: values may never be reordered or removed.
 - `theme-tokens.json` is vendored verbatim from shadcn: values may never be hand-edited or approximated. Refresh it only from the recorded upstream sources and update the provenance above.
 - Active values come from `catalog.json`, `icon-manifest.json`, and `font-manifest.json`; legacy values belong only in `aliases.json` and the wire table.
-- Recipe CSS in this directory is compiler input. `apps/v2/public/r/styles/style-*.css` is generated/debug output and must never be read as source.
+- Recipe CSS in this directory is compiler input. `apps/v3/public/r/styles/style-*.css` is generated/debug output and must never be read as source.
 - Run `pnpm --filter lvcn-ui design-system:generate` after edits.
 - Run `pnpm --filter lvcn-ui design-system:check` to fail on stale output, missing recipes, unsupported manifest entries, or incomplete icon mappings.
 - Runtime preview artifacts contain static class literals. Installed projects receive one static style plus one generated icon/font adapter, not all selectable profiles.
@@ -54,4 +54,4 @@ The ten visual fields, v2 value orders, global default, and eight named defaults
 
 `wire-v1.json` remains byte-immutable and is guarded by SHA-256 in the generator. Never reorder, remove, or append its values. `wire-v2.json` is likewise append-only: existing values and fields may not move, every field default stays at index 0, and the total must remain within JavaScript's 53-bit safe integer limit.
 
-The five added font entries use verified exact Expo Google Fonts pins. Hugeicons uses `@hugeicons/react-native@1.0.16` with `@hugeicons/core-free-icons@4.3.0`. Remix uses the viable RN adapter `react-native-remix-icon@4.7.0`, but its manifest capability is deliberately `provisional`: license provenance and acceptance of its community-maintained upstream lag must be approved before release. Do not represent that blocker as unconditional support.
+The five added font entries use verified exact Expo Google Fonts pins. Hugeicons uses `@hugeicons/react-native@1.0.16` with `@hugeicons/core-free-icons@4.3.0`. Remix uses `react-native-remix-icon@4.7.0` (currently marked `supported` in `icon-manifest.json`; review upstream license provenance and maintenance cadence prior to major public releases).

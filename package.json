@@ -1,5 +1,6 @@
 {
   "name": "lvcn",
+  "license": "MIT",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -19,34 +20,9 @@
     "build": "turbo run build",
     "dev": "turbo run dev",
     "lint": "turbo run lint",
+    "test": "turbo run test",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "check-types": "turbo run check-types"
-  },
-  "dependencies": {
-    "@types/mdx": "^2.0.14",
-    "fumadocs-core": "^16.11.1",
-    "fumadocs-mdx": "^15.1.0",
-    "zod": "^4"
-  },
-  "overrides": {
-    "minimatch@3": "^3.1.3",
-    "minimatch@9": "^9.0.7",
-    "next": "^16.2.11",
-    "sharp": "^0.35.0",
-    "js-yaml@5": "^5.2.2",
-    "brace-expansion@1": "^1.1.13",
-    "brace-expansion@2": "^2.0.3",
-    "brace-expansion@5": "^5.0.8"
-  },
-  "resolutions": {
-    "minimatch@3": "^3.1.3",
-    "minimatch@9": "^9.0.7",
-    "next": "^16.2.11",
-    "sharp": "^0.35.0",
-    "js-yaml@5": "^5.2.2",
-    "brace-expansion@1": "^1.1.13",
-    "brace-expansion@2": "^2.0.3",
-    "brace-expansion@5": "^5.0.8"
   },
   "pnpm": {
     "overrides": {

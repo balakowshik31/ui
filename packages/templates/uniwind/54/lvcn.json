@@ -4,7 +4,6 @@
   "styleEngine": "uniwind",
   "tsx": true,
   "tailwind": {
-    "config": "tailwind.config.js",
     "css": "./global.css",
     "baseColor": "neutral"
   },
@@ -19,5 +18,8 @@
   "chartColor": "teal",
   "font": "space-grotesk",
   "iconLibrary": "lucide",
-  "radius": "medium"
+  "radius": "medium",
+  "fontHeading": "inherit",
+  "menuAccent": "subtle",
+  "menuColor": "default"
 }

@@ -1170,10 +1170,9 @@ const COMPONENT_RENDERERS: Record<string, () => React.ReactNode> = {
     </View>
   ),
   avatar: () => (
-    <Avatar alt="User">
-      <AvatarImage source={{ uri: "https://github.com/shadcn.png" }} />
+    <Avatar alt="Alex Morgan">
       <AvatarFallback>
-        <Text>CN</Text>
+        <Text>AM</Text>
       </AvatarFallback>
     </Avatar>
   ),
@@ -1895,12 +1894,13 @@ function CenteredStage({
       style={
         Platform.OS === "web"
           ? ({
-              minHeight: contained ? "100%" : "100vh",
+              minHeight: contained ? "100%" : "100dvh",
               height: contained ? "100%" : undefined,
               padding: 40,
-              // Subtle dotted grid backdrop (shadcn block-preview vibe).
+              // Subtle dotted grid backdrop compatible with both v3 CSS color values
+              // and standalone HSL triplet CSS variables.
               backgroundImage:
-                "radial-gradient(circle at 1px 1px, var(--border) 1px, transparent 0)",
+                "radial-gradient(circle at 1px 1px, color-mix(in srgb, currentColor 12%, transparent) 1px, transparent 0)",
               backgroundSize: "24px 24px",
             } as any)
           : { flex: 1, padding: 24 }

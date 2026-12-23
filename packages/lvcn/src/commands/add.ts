@@ -13,10 +13,47 @@ import {
   type RegistryChannel,
 } from "../utils/registry-url.js"
 import { normalizeLvcnConfig } from "../utils/normalize-config.js"
-import { configureProjectFont } from "../utils/project-fonts.js"
+import { configureProjectFonts } from "../utils/project-fonts.js"
 
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = path.dirname(__filename)
+const SAFE_REGISTRY_NAME = /^[a-z0-9][a-z0-9-]*$/
+const MAX_REGISTRY_RESPONSE_BYTES = 5 * 1024 * 1024
+
+const registryFileSchema = z.object({
+  path: z.string().min(1),
+  content: z.string().optional(),
+  type: z.string().optional(),
+  target: z.string().optional(),
+})
+
+const registryItemSchema = z
+  .object({
+    name: z.string().min(1),
+    type: z.string().optional(),
+    dependencies: z.array(z.string()).optional(),
+    registryDependencies: z.array(z.string()).optional(),
+    files: z.array(registryFileSchema).optional(),
+  })
+  .passthrough()
+
+function assertWithinRoot(root: string, target: string, label: string): string {
+  const resolvedRoot = path.resolve(root)
+  const resolvedTarget = path.resolve(target)
+  if (
+    resolvedTarget !== resolvedRoot &&
+    !resolvedTarget.startsWith(resolvedRoot + path.sep)
+  ) {
+    throw new Error(`Refusing to access ${label} outside project root: ${target}`)
+  }
+  return resolvedTarget
+}
+
+function assertSafeDependencySpec(spec: string): string {
+  const trimmed = spec.trim()
+  if (!trimmed || trimmed.startsWith("-")) {
+    throw new Error(`Invalid dependency specifier rejected: "${spec}"`)
+  }
+  return trimmed
+}
 
 const PORTAL_COMPONENTS = new Set([
   "alert-dialog",
@@ -177,7 +214,14 @@ export async function runAdd(options: z.infer<typeof addOptionsSchema>) {
     )
   }
 
-  const rawLvcnConfig = fs.readJsonSync(lvcnPath)
+  let rawLvcnConfig: unknown
+  try {
+    rawLvcnConfig = fs.readJsonSync(lvcnPath)
+  } catch (err) {
+    throw new Error(
+      `Failed to parse 'lvcn.json': ${err instanceof Error ? err.message : String(err)}`
+    )
+  }
   const normalized = normalizeLvcnConfig(rawLvcnConfig)
   const lvcnConfig = normalized.config
   if (normalized.changed) {
@@ -214,6 +258,7 @@ export async function runAdd(options: z.infer<typeof addOptionsSchema>) {
   const resolvedComponents = new Set<string>()
   const npmDependencies = new Set<string>()
   const filesToWrite: any[] = []
+  const itemCache = new Map<string, any>()
 
   while (queue.length > 0) {
     const componentName = queue.shift()!
@@ -223,10 +268,10 @@ export async function runAdd(options: z.infer<typeof addOptionsSchema>) {
 
     console.log(pc.blue(`Resolving ${pc.cyan(componentName)}...`))
 
-    // Fetch registry item
+    // Fetch registry item (cached per run to avoid duplicate HTTP requests)
     let registryItem: any
     try {
-      registryItem = await fetchRegistryItem(componentName, style, styleEngine, iconLibrary)
+      registryItem = await fetchRegistryItem(componentName, style, styleEngine, iconLibrary, itemCache)
     } catch (error: any) {
       throw new Error(
         `Component '${componentName}' not found in registry under style '${style}' and engine '${styleEngine}': ${error.message}`
@@ -237,7 +282,9 @@ export async function runAdd(options: z.infer<typeof addOptionsSchema>) {
 
     // Collect npm dependencies
     if (registryItem.dependencies) {
-      registryItem.dependencies.forEach((dep: string) => npmDependencies.add(dep))
+      registryItem.dependencies.forEach((dep: string) =>
+        npmDependencies.add(assertSafeDependencySpec(dep))
+      )
     }
 
     // Collect registry dependencies
@@ -259,8 +306,14 @@ export async function runAdd(options: z.infer<typeof addOptionsSchema>) {
     typeof file.content === "string" && file.content.includes("/lib/lvcn-fonts")
   )
   if (needsFontResource) {
-    const fontResource = configureProjectFont(cwd, lvcnConfig.font)
-    npmDependencies.add(fontResource.packageSpecifier)
+    const fontResource = configureProjectFonts(
+      cwd,
+      lvcnConfig.font,
+      lvcnConfig.fontHeading ?? "inherit"
+    )
+    for (const specifier of fontResource.packageSpecifiers) {
+      npmDependencies.add(specifier)
+    }
   }
 
   if (Array.from(resolvedComponents).some((componentName) => PORTAL_COMPONENTS.has(componentName))) {
@@ -280,7 +333,7 @@ export async function runAdd(options: z.infer<typeof addOptionsSchema>) {
         "   The animation API (animate / activeAnimate) may change before the stable release."
       )
     )
-    console.log(pc.yellow("   Feedback welcome: https://github.com/lvcn/ui/issues"))
+    console.log(pc.yellow("   Feedback welcome: https://github.com/IndeLabsUI/lvcn-ui/issues"))
     console.log()
   }
 
@@ -318,21 +371,24 @@ export async function runAdd(options: z.infer<typeof addOptionsSchema>) {
       // components) rather than flattening to the basename.
       const subPath = relativePath.slice("components/ui/".length)
       const uiFolder = resolveAliasPath(cwd, userAliases.ui || "@/components/ui")
-      targetPath = path.join(uiFolder, subPath)
+      targetPath = assertWithinRoot(cwd, path.join(uiFolder, subPath), file.path)
     } else if (relativePath.startsWith("components/")) {
       // Preserve subdirectories under components/ (e.g. `components/blocks/...`)
       // so composed blocks keep their folder structure in the target project.
       const subPath = relativePath.slice("components/".length)
       const compFolder = resolveAliasPath(cwd, userAliases.components || "@/components")
-      targetPath = path.join(compFolder, subPath)
+      targetPath = assertWithinRoot(cwd, path.join(compFolder, subPath), file.path)
     } else if (relativePath.includes("utils")) {
       const utilsFile = resolveAliasPath(cwd, userAliases.utils || "@/lib/utils")
-      targetPath =
+      targetPath = assertWithinRoot(
+        cwd,
         utilsFile.endsWith(".ts") || utilsFile.endsWith(".js")
           ? utilsFile
-          : utilsFile + (lvcnConfig.tsx ? ".ts" : ".js")
+          : utilsFile + (lvcnConfig.tsx ? ".ts" : ".js"),
+        file.path
+      )
     } else {
-      targetPath = path.join(cwd, relativePath)
+      targetPath = assertWithinRoot(cwd, path.join(cwd, relativePath), file.path)
     }
 
     // Ensure target directory exists
@@ -506,11 +562,11 @@ export function resolveAliasPath(cwd: string, alias: string): string {
 
   // Check if a src directory exists and cleanAlias doesn't already start with 'src/'
   const hasSrc = fs.existsSync(path.join(cwd, "src"))
-  if (hasSrc && !cleanAlias.startsWith("src/")) {
-    return path.resolve(cwd, "src", cleanAlias)
-  }
-
-  return path.resolve(cwd, cleanAlias)
+  const resolved =
+    hasSrc && !cleanAlias.startsWith("src/")
+      ? path.resolve(cwd, "src", cleanAlias)
+      : path.resolve(cwd, cleanAlias)
+  return assertWithinRoot(cwd, resolved, `alias "${alias}"`)
 }
 
 /**
@@ -527,11 +583,11 @@ export function resolveTargetPath(cwd: string, target: string): string {
     const hasRootApp = fs.existsSync(path.join(cwd, "app"))
     const hasSrc = fs.existsSync(path.join(cwd, "src"))
     if (hasSrcApp || (!hasRootApp && hasSrc)) {
-      return path.join(cwd, "src", ...segments)
+      return assertWithinRoot(cwd, path.join(cwd, "src", ...segments), target)
     }
   }
 
-  return path.join(cwd, ...segments)
+  return assertWithinRoot(cwd, path.join(cwd, ...segments), target)
 }
 
 /**
@@ -595,6 +651,7 @@ function rewriteImports(content: string, userAliases: Record<string, string>): s
   let result = content
     // Normalize monorepo registry imports and older generated registry imports.
     .replace(/@\/registry\/(?:nativewind|uniwind)\//g, "@/")
+    .replace(/~\/registry\/(?:nativewind|uniwind)\//g, "@/")
     .replace(/~\/components\/ui\//g, "@/components/ui/")
     .replace(/~\/components\//g, "@/components/")
     .replace(/~\/lib\/utils/g, "@/lib/utils")
@@ -602,9 +659,9 @@ function rewriteImports(content: string, userAliases: Record<string, string>): s
   result = result
     .replace(/@\/components\/ui\//g, `${uiToken}/`)
     .replace(/@\/lib\/utils/g, utilsToken)
-    .replace(/@\/components\//g, `${componentsAlias}/`)
-    .replace(new RegExp(`${uiToken}/`, "g"), `${uiAlias}/`)
-    .replace(new RegExp(utilsToken, "g"), utilsAlias)
+    .replace(/@\/components\//g, () => `${componentsAlias}/`)
+    .replace(new RegExp(`${uiToken}/`, "g"), () => `${uiAlias}/`)
+    .replace(new RegExp(utilsToken, "g"), () => utilsAlias)
 
   return result
 }
@@ -629,14 +686,34 @@ function getRegistryUrl(): string {
   return resolveRegistryUrl()
 }
 
+function assertAllowedRegistryUrl(rawUrl: string): URL {
+  const parsed = new URL(rawUrl)
+  const isLocalHttp =
+    parsed.protocol === "http:" &&
+    (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost" || parsed.hostname === "::1")
+  if (parsed.protocol !== "https:" && !isLocalHttp) {
+    throw new Error(`Refusing insecure registry URL (HTTPS required): ${rawUrl}`)
+  }
+  return parsed
+}
+
 async function fetchRegistryItem(
   name: string,
   style: string,
   styleEngine: string,
-  iconLibrary?: string
+  iconLibrary?: string,
+  cache?: Map<string, any>
 ): Promise<any> {
-  const registryUrl = getRegistryUrl()
+  if (!SAFE_REGISTRY_NAME.test(name)) {
+    throw new Error(`Invalid registry item name: "${name}"`)
+  }
   const effectiveIconLib = iconLibrary || "lucide"
+  const cacheKey = `${styleEngine}:${style}:${effectiveIconLib}:${name}`
+  if (cache?.has(cacheKey)) {
+    return cache.get(cacheKey)
+  }
+
+  const registryUrl = getRegistryUrl().replace(/\/+$/, "")
   const candidates =
     name === "semantic-icon"
       ? [
@@ -655,20 +732,27 @@ async function fetchRegistryItem(
         ]
 
   if (registryUrl.startsWith("file://") || !registryUrl.startsWith("http")) {
-    const cleanPath = registryUrl.replace("file://", "")
-    const searchRoots = [cleanPath]
-    if (BETA_COMPONENTS.has(name) && !cleanPath.endsWith("beta")) {
-      searchRoots.unshift(path.join(cleanPath, "beta"))
+    const cleanPath = registryUrl.startsWith("file://")
+      ? fileURLToPath(registryUrl)
+      : registryUrl
+    const searchRoots = [path.resolve(cleanPath)]
+    if (BETA_COMPONENTS.has(name) && path.basename(cleanPath) !== "beta") {
+      searchRoots.unshift(path.resolve(cleanPath, "beta"))
     }
     for (const root of searchRoots) {
       for (const candidate of candidates) {
-        const itemPath = path.resolve(root, candidate)
-        if (fs.existsSync(itemPath)) return await fs.readJson(itemPath)
+        const itemPath = assertWithinRoot(root, path.resolve(root, candidate), candidate)
+        if (fs.existsSync(itemPath)) {
+          const parsed = registryItemSchema.parse(await fs.readJson(itemPath))
+          cache?.set(cacheKey, parsed)
+          return parsed
+        }
       }
     }
-    return await fs.readJson(path.resolve(cleanPath, candidates[0]!))
+    throw new Error(`Registry item "${name}" not found under ${cleanPath}`)
   }
 
+  assertAllowedRegistryUrl(registryUrl)
   let lastStatus = "not found"
   const urlsToTry: string[] = []
   if (BETA_COMPONENTS.has(name) && !registryUrl.endsWith("/beta")) {
@@ -681,8 +765,21 @@ async function fetchRegistryItem(
   }
 
   for (const url of urlsToTry) {
-    const response = await fetch(url)
-    if (response.ok) return await response.json()
+    assertAllowedRegistryUrl(url)
+    const response = await fetch(url, { signal: AbortSignal.timeout(15000) })
+    if (response.ok) {
+      const contentLength = Number(response.headers.get("content-length") || "0")
+      if (contentLength > MAX_REGISTRY_RESPONSE_BYTES) {
+        throw new Error(`Registry response exceeds ${MAX_REGISTRY_RESPONSE_BYTES} bytes: ${url}`)
+      }
+      const rawText = await response.text()
+      if (Buffer.byteLength(rawText, "utf8") > MAX_REGISTRY_RESPONSE_BYTES) {
+        throw new Error(`Registry response exceeds ${MAX_REGISTRY_RESPONSE_BYTES} bytes: ${url}`)
+      }
+      const parsed = registryItemSchema.parse(JSON.parse(rawText))
+      cache?.set(cacheKey, parsed)
+      return parsed
+    }
     lastStatus = response.statusText || String(response.status)
   }
   throw new Error(`Failed to fetch component from registry: ${lastStatus}`)

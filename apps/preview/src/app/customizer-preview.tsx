@@ -139,7 +139,7 @@ export default function CustomizerPreviewPage({
         className="lvcn-create-preview-stage flex-1 w-full"
         style={
           Platform.OS === 'web'
-            ? ({ height: '100vh', backgroundColor: getPreviewStageColor(design.colorScheme) } as any)
+            ? ({ height: '100dvh', backgroundColor: getPreviewStageColor(design.colorScheme) } as any)
             : { backgroundColor: getPreviewStageColor(design.colorScheme) }
         }
       >

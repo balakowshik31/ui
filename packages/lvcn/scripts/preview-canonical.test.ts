@@ -93,7 +93,7 @@ describe("preview canonical theme application", () => {
       "apps/preview/src/lib/generated/preset-catalog.ts",
     ).replace(/\r\n/g, "\n");
     const createCatalog = readSource(
-      "apps/v2/app/create/generated/preset-catalog.ts",
+      "apps/v3/app/create/generated/preset-catalog.ts",
     ).replace(/\r\n/g, "\n");
     expect(previewCatalog).toBe(createCatalog);
   });

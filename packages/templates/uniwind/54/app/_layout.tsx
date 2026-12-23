@@ -7,6 +7,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import '../global.css';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { useLvcnFonts } from '@/lib/lvcn-fonts';
 

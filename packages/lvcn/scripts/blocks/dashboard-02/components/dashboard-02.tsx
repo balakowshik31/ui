@@ -1,4 +1,4 @@
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Separator } from '@/components/ui/separator';
@@ -240,18 +240,17 @@ export function Dashboard02() {
 
         <SidebarFooter>
           <View className="border-border flex-row items-center gap-2 rounded-lg border p-2">
-            <Avatar alt="Shad" className="size-8">
-              <AvatarImage source={{ uri: 'https://github.com/shadcn.png' }} />
+            <Avatar alt="Alex" className="size-8">
               <AvatarFallback>
-                <Text className="text-xs">SC</Text>
+                <Text className="text-xs">AL</Text>
               </AvatarFallback>
             </Avatar>
             <View className="flex-1">
               <Text className="text-sm font-medium" numberOfLines={1}>
-                shadcn
+                Alex Morgan
               </Text>
               <Text className="text-muted-foreground text-xs" numberOfLines={1}>
-                m@example.com
+                alex@example.com
               </Text>
             </View>
           </View>

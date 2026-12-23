@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url)
 /**
  * The release channel is derived from the package version in TWO places that must agree:
  * the CLI (runtime download) and the build scripts (generation output). If they diverge,
- * `lvcn@beta` installs from a registry nobody wrote to, so both are asserted here.
+ * `lvcn-ui@beta` installs from a registry nobody wrote to, so both are asserted here.
  */
 describe("registry channel", () => {
   const originalUrl = process.env.LVCN_REGISTRY_URL
@@ -62,14 +62,14 @@ describe("registry channel", () => {
   it("resolves the beta root inside the workspace for the beta channel", () => {
     setRegistryChannel("beta")
     const resolved = getRegistryUrl()
-    expect(resolved.replace(/\\/g, "/")).toMatch(/apps\/v2\/public\/r\/beta$/)
+    expect(resolved.replace(/\\/g, "/")).toMatch(/apps\/v3\/public\/r\/beta$/)
     expect(fs.existsSync(resolved)).toBe(true)
   })
 
   it("resolves the stable root for the stable channel", () => {
     setRegistryChannel("stable")
     const resolved = getRegistryUrl()
-    expect(resolved.replace(/\\/g, "/")).toMatch(/apps\/v2\/public\/r$/)
+    expect(resolved.replace(/\\/g, "/")).toMatch(/apps\/v3\/public\/r$/)
     expect(fs.existsSync(resolved)).toBe(true)
   })
 

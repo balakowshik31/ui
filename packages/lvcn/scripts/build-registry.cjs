@@ -49,11 +49,8 @@ const LEGACY_STYLES = Object.entries(DESIGN_ALIASES.styles).map(([name, alias]) 
 const STYLES = [...ACTIVE_STYLES, ...LEGACY_STYLES];
 const ENGINES = DESIGN_CATALOG.engines;
 
-const WORKSPACE_ROOT = path.resolve(__dirname, '../../../../');
-// Canonical in-repo registry source (Phase 0). Previously this pointed at a sibling
-// `react-native-reusables` checkout that does not exist here, which made the build silently
-// rebuild from its OWN generated output in `public/r/styles/<engine>/default`.
-const REUSABLES_SRC = path.join(WORKSPACE_ROOT, 'lvcn/packages/lvcn/registry-src');
+const WORKSPACE_ROOT = path.resolve(__dirname, '../../..');
+const REUSABLES_SRC = path.resolve(__dirname, '../registry-src');
 const DEST_REGISTRY = path.join(registryChannel.registryRoot(), 'styles');
 
 // Packages that are always present in Expo projects and should not be
@@ -239,7 +236,7 @@ function applyLvcnComponentFixes(fileName, content) {
     content = content
       .replace(
         "'text-foreground dark:text-muted-foreground text-sm font-medium'",
-        "'text-foreground dark:text-muted-foreground text-sm font-medium leading-none'"
+        "'text-foreground dark:text-muted-foreground text-sm font-medium leading-tight'"
       )
       .replace(
         "'flex h-[calc(100%-1px)] flex-row items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 shadow-none shadow-black/5'",
@@ -1077,6 +1074,55 @@ require('./build-blocks.cjs').buildBlocks();
 
 // Emit extra components (sidebar, bottom-sheet, sheet, sonner, spinner, calendar, carousel)
 require('./build-extra-components.cjs').buildExtraComponents();
+
+// Emit canonical Registry Index v3 at the active channel root.
+const channelRoot = registryChannel.registryRoot();
+const sampleStyleDir = path.join(DEST_REGISTRY, ENGINES[0], ACTIVE_STYLES[0].name);
+const itemsIndex = [];
+if (fs.existsSync(sampleStyleDir)) {
+  const jsonFiles = fs
+    .readdirSync(sampleStyleDir)
+    .filter((f) => f.endsWith('.json') && f !== 'index.json')
+    .sort();
+  for (const file of jsonFiles) {
+    const item = fs.readJsonSync(path.join(sampleStyleDir, file));
+    itemsIndex.push({
+      name: item.name,
+      type: item.type,
+      dependencies: item.dependencies || [],
+      registryDependencies: item.registryDependencies || [],
+    });
+  }
+}
+const blocksIndexPath = path.join(channelRoot, 'blocks', 'index.json');
+const blocksIndex = fs.existsSync(blocksIndexPath) ? fs.readJsonSync(blocksIndexPath) : [];
+const iconsRoot = path.join(channelRoot, 'icons', ENGINES[0]);
+const iconLibraries = fs.existsSync(iconsRoot)
+  ? fs
+      .readdirSync(iconsRoot)
+      .filter((entry) => fs.statSync(path.join(iconsRoot, entry)).isDirectory())
+      .sort()
+  : [];
+
+fs.writeJsonSync(
+  path.join(channelRoot, 'registry.json'),
+  {
+    $schema: 'https://lvcn.vercel.app/schema/registry.json',
+    schemaVersion: 3,
+    name: 'lvcn-ui',
+    channel: registryChannel.resolveChannel(),
+    engines: ENGINES,
+    styles: ACTIVE_STYLES.map(({ name, label, description }) => ({ name, label, description })),
+    styleAliases: Object.fromEntries(
+      Object.entries(DESIGN_ALIASES.styles).map(([from, meta]) => [from, meta.to])
+    ),
+    iconLibraries,
+    blocks: blocksIndex.map((b) => b.name),
+    items: itemsIndex,
+  },
+  { spaces: 2 }
+);
+console.log(`✔  Wrote v3 root registry index (${itemsIndex.length} items, ${blocksIndex.length} blocks, ${iconLibraries.length} icon libraries)`);
 
 console.log(`\n✔  Registry built successfully!`);
 console.log(`   Output: ${DEST_REGISTRY}`);

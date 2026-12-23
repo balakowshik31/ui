@@ -1440,14 +1440,23 @@ export function oklchToHsl(value: string): string {
     alpha = inner.slice(slash + 1).trim()
     inner = inner.slice(0, slash).trim()
   }
-  const parts = inner.split(' ').filter((part) => part.length > 0)
+  const parts = inner.split(/\s+/).filter((part) => part.length > 0)
   const rawL = parts[0]
   const rawC = parts[1]
   const rawH = parts[2]
   if (rawL === undefined || rawC === undefined || rawH === undefined) return value
-  const L = parseFloat(rawL)
-  const C = parseFloat(rawC)
-  const H = parseFloat(rawH)
+  const parsedL = rawL === 'none' ? 0 : parseFloat(rawL)
+  const L = rawL.endsWith('%') ? parsedL / 100 : parsedL
+  const C = rawC === 'none' ? 0 : parseFloat(rawC)
+  let H = 0
+  if (rawH !== 'none') {
+    const hVal = parseFloat(rawH)
+    if (Number.isNaN(hVal)) return value
+    if (rawH.endsWith('turn')) H = hVal * 360
+    else if (rawH.endsWith('rad')) H = (hVal * 180) / Math.PI
+    else if (rawH.endsWith('grad')) H = hVal * 0.9
+    else H = hVal
+  }
   if (Number.isNaN(L) || Number.isNaN(C) || Number.isNaN(H)) return value
 
   const hRad = (H * Math.PI) / 180

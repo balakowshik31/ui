@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check for invalid control bytes in text sources
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const roots = ["packages/lvcn/src", "packages/lvcn/registry-src", "packages/lvcn/design-system", "packages/templates", "apps/v3", "apps/preview/src", "tests/apps"];
+            const exts = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".css", ".json", ".md", ".mdx"]);
+            const bad = [];
+            const walk = (dir) => {
+              if (!fs.existsSync(dir)) return;
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (["node_modules", ".next", "dist", ".source", ".turbo", ".expo"].includes(entry.name)) continue;
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(full);
+                else if (exts.has(path.extname(entry.name))) {
+                  const buf = fs.readFileSync(full);
+                  for (let i = 0; i < buf.length; i++) {
+                    const b = buf[i];
+                    if (b === 0x07 || b === 0x0c || b === 0x08 || (b < 0x09) || (b > 0x0d && b < 0x20)) {
+                      bad.push(`${full}: byte 0x${b.toString(16)} at offset ${i}`);
+                      break;
+                    }
+                  }
+                  const decoded = buf.toString("utf8");
+                  if (decoded.includes("\uFFFD")) {
+                    bad.push(`${full}: invalid UTF-8 sequence`);
+                  }
+                }
+              }
+            };
+            roots.forEach(walk);
+            if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
+            console.log("Encoding check passed.");
+          '
+
+      - name: Build CLI and apps
+        run: pnpm build
+
+      - name: Typecheck
+        run: pnpm check-types
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Run tests
+        run: pnpm test
+
+      - name: Check registry invariants & syntax
+        run: pnpm --filter lvcn-ui registry:check
+
+      - name: Validate registry channels
+        run: pnpm --filter lvcn-ui exec node scripts/validate-all-registry-channels.cjs

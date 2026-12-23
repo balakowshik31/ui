@@ -24,7 +24,7 @@ import {
   createPreviewHandshake,
   READY_REQUEST_INTERVAL_MS,
   READY_TIMEOUT_MS,
-} from '../../../../v2/lib/preview-protocol.ts';
+} from '../../../../v3/lib/preview-protocol.ts';
 
 const PARENT_ORIGIN = 'https://lvcn.dev';
 const CHILD_ORIGIN = 'https://lvcn.expo.app';

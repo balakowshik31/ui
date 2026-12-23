@@ -10,31 +10,52 @@ export type LvcnConfigNormalization = {
   changed: boolean
 }
 
-export function normalizeLvcnConfig(input: Record<string, any>): LvcnConfigNormalization {
+function stableStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value)
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map(stableStringify).join(',')}]`
+  }
+  const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) =>
+    a.localeCompare(b)
+  )
+  return `{${entries.map(([k, v]) => `${JSON.stringify(k)}:${stableStringify(v)}`).join(',')}}`
+}
+
+export function normalizeLvcnConfig(input: unknown): LvcnConfigNormalization {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    throw new TypeError('lvcn.json must contain a JSON object.')
+  }
+  const record = input as Record<string, any>
+  const tailwindObj =
+    record.tailwind && typeof record.tailwind === 'object' && !Array.isArray(record.tailwind)
+      ? record.tailwind
+      : {}
   const candidate: Partial<Record<PresetField, unknown>> = {
-    style: input.style,
-    baseColor: input.baseColor ?? input.tailwind?.baseColor,
-    theme: input.theme,
-    chartColor: input.chartColor,
-    font: input.font,
-    fontHeading: input.fontHeading,
-    iconLibrary: input.iconLibrary,
-    radius: input.radius,
-    menuAccent: input.menuAccent,
-    menuColor: input.menuColor,
+    style: record.style,
+    baseColor: record.baseColor ?? tailwindObj.baseColor,
+    theme: record.theme,
+    chartColor: record.chartColor,
+    font: record.font,
+    fontHeading: record.fontHeading,
+    iconLibrary: record.iconLibrary,
+    radius: record.radius,
+    menuAccent: record.menuAccent,
+    menuColor: record.menuColor,
   }
   const normalization = normalizePreset(candidate)
   const config = {
-    ...input,
+    ...record,
     ...normalization.config,
     tailwind: {
-      ...(input.tailwind || {}),
+      ...tailwindObj,
       baseColor: normalization.config.baseColor,
     },
   } as Record<string, any> & PresetConfig
   return {
     config,
     warnings: normalization.warnings,
-    changed: JSON.stringify(config) !== JSON.stringify(input),
+    changed: stableStringify(config) !== stableStringify(record),
   }
 }

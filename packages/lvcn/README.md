@@ -56,7 +56,8 @@ Running `add` with no arguments opens an interactive multi-select of all availab
 - **`add`** — resolves a component and its dependencies from the registry, rewrites import
   aliases to match your project, installs npm dependencies (via `expo install` for Expo
   projects), and writes the files into your components directory.
-- **`preset`** — manage theme/color presets.
+- **`preset`** — inspect the current project preset code and tokens (read-only; `present` kept as alias).
+- **`apply`** — apply a shareable preset code, named preset, or style to your project (supports `--only theme,colors,font,icons,radius`).
 
 ## Configuration
 
@@ -70,7 +71,7 @@ LVCN_REGISTRY_URL=https://your-registry/r npx lvcn-ui@latest add button
 ## Links
 
 - Documentation: https://lvcn.vercel.app
-- Repository: https://github.com/lvcn/ui
+- Repository: https://github.com/IndeLabsUI/lvcn-ui
 
 ## License
 

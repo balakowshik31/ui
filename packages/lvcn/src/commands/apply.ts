@@ -68,9 +68,32 @@ export const apply = new Command()
     "-p, --package-manager <pm>",
     "package manager to use (npm, yarn, pnpm, bun)",
   )
+  .option(
+    "--channel <channel>",
+    "registry channel to use (stable or beta)",
+  )
   .action(async (presetArg, opts) => {
     const cwd = path.resolve(opts.cwd);
     const lvcnPath = path.join(cwd, "lvcn.json");
+
+    if (
+      opts.packageManager &&
+      !["npm", "yarn", "pnpm", "bun"].includes(opts.packageManager)
+    ) {
+      console.error(
+        pc.red(
+          `Invalid --package-manager value: "${opts.packageManager}". Use npm, yarn, pnpm, or bun.`,
+        ),
+      );
+      process.exit(1);
+    }
+
+    if (opts.channel && !["stable", "beta"].includes(opts.channel)) {
+      console.error(
+        pc.red(`Invalid --channel value: "${opts.channel}". Use stable or beta.`),
+      );
+      process.exit(1);
+    }
 
     if (!fs.existsSync(lvcnPath)) {
       console.error(pc.red("No lvcn.json found. Run 'init' first."));
@@ -81,8 +104,9 @@ export const apply = new Command()
     let presetConfig: PresetConfig;
     let presetWarnings: string[] = [];
 
-    const namedPreset =
-      DEFAULT_PRESETS[presetArg as keyof typeof DEFAULT_PRESETS];
+    const namedPreset = Object.hasOwn(DEFAULT_PRESETS, presetArg)
+      ? DEFAULT_PRESETS[presetArg as keyof typeof DEFAULT_PRESETS]
+      : undefined;
     if (namedPreset) {
       const { title, description, ...config } = namedPreset;
       presetConfig = config;
@@ -139,7 +163,17 @@ export const apply = new Command()
     console.log(`  ${pc.dim("menuAccent:")}   ${presetConfig.menuAccent}`);
     console.log(`  ${pc.dim("menuColor:")}    ${presetConfig.menuColor}`);
 
-    const rawLvcnConfig = fs.readJsonSync(lvcnPath);
+    let rawLvcnConfig: unknown;
+    try {
+      rawLvcnConfig = fs.readJsonSync(lvcnPath);
+    } catch (err) {
+      console.error(
+        pc.red(
+          `Failed to parse lvcn.json: ${err instanceof Error ? err.message : String(err)}`,
+        ),
+      );
+      process.exit(1);
+    }
     const currentNormalization = normalizeLvcnConfig(rawLvcnConfig);
     const lvcnConfig = currentNormalization.config;
     for (const warning of currentNormalization.warnings) {
@@ -373,8 +407,9 @@ export const apply = new Command()
     );
     const uiDir = resolveAliasPath(cwd, aliases.ui || "@/components/ui");
     if (fs.existsSync(uiDir)) {
-      for (const f of fs.readdirSync(uiDir))
-        snapshotPaths.push(path.join(uiDir, f));
+      for (const entry of fs.readdirSync(uiDir, { withFileTypes: true })) {
+        if (entry.isFile()) snapshotPaths.push(path.join(uiDir, entry.name));
+      }
     }
     const backup = snapshotFiles(snapshotPaths);
     const previousFont = lvcnConfig.font;
@@ -420,8 +455,14 @@ export const apply = new Command()
           effective.baseColor,
           effective.theme,
           effective.chartColor,
-          effective.radius,
+          resolveEffectiveRadius(effective),
           effective.menuAccent,
+        );
+      } else {
+        console.log(
+          pc.yellow(
+            `⚠ CSS file not found at ${cssRelativePath} — skipped CSS and theme.ts regeneration.`,
+          ),
         );
       }
 
@@ -442,7 +483,10 @@ export const apply = new Command()
           ? previousFont
           : previousFontHeading;
         const previousSpecifiers = [previousFont, previousHeading]
-          .filter((font): font is keyof typeof FONT_PACKAGES => Boolean(font && FONT_PACKAGES[font as keyof typeof FONT_PACKAGES]))
+          .filter(
+            (font): font is keyof typeof FONT_PACKAGES =>
+              Boolean(font && Object.hasOwn(FONT_PACKAGES, font)),
+          )
           .map((font) => FONT_PACKAGES[font]);
         const nextPackages = new Set(fontResource.packageSpecifiers.map(packageNameFromSpecifier));
         for (const previousSpecifier of new Set(previousSpecifiers)) {
@@ -467,7 +511,9 @@ export const apply = new Command()
         });
         if (previousIconLibrary !== effective.iconLibrary) {
           const previousSpecifiers =
-            ICON_PACKAGE_DEPENDENCIES[previousIconLibrary as keyof typeof ICON_PACKAGE_DEPENDENCIES];
+            previousIconLibrary && Object.hasOwn(ICON_PACKAGE_DEPENDENCIES, previousIconLibrary)
+              ? ICON_PACKAGE_DEPENDENCIES[previousIconLibrary as keyof typeof ICON_PACKAGE_DEPENDENCIES]
+              : undefined;
           if (!previousSpecifiers) {
             console.log(
               pc.yellow(
@@ -509,6 +555,7 @@ export const apply = new Command()
           overwrite: true,
           cwd,
           packageManager: packageManager as any,
+          channel: opts.channel,
         });
       }
     } catch (err) {
@@ -516,7 +563,7 @@ export const apply = new Command()
       restoreFiles(backup);
       console.log(
         pc.yellow(
-          "✔ Restored project configuration, theme, styles, dependencies, and component files.",
+          "✔ Restored project configuration, theme, styles, package.json/lockfiles, and component files. Re-run install if node_modules was modified.",
         ),
       );
       console.error(err instanceof Error ? err.message : String(err));

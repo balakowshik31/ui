@@ -10,9 +10,9 @@
 - Avatar always needs AvatarFallback
 - TabsTrigger must be inside TabsList
 - Accordion and Collapsible
-- Button loading (no Spinner)
+- Button loading (`Spinner`)
 - Use Separator / Skeleton / Badge instead of custom markup
-- There is no toast/Sonner
+- Toast notifications (`Sonner`)
 
 ---
 
@@ -58,7 +58,7 @@ Submenus use `DropdownMenuSub` → `DropdownMenuSubTrigger` + `DropdownMenuSubCo
 
 ## Choosing an overlay
 
-lvcn has these overlays (there is **no `Sheet` or `Drawer`**):
+lvcn ships these overlays (including `Sheet` and `BottomSheet`; there is no separate `Drawer`):
 
 | Use case                          | Component      |
 | --------------------------------- | -------------- |
@@ -203,9 +203,9 @@ Expandable sections use `Accordion` (`AccordionItem` + `AccordionTrigger` + `Acc
 
 ---
 
-## Button loading (no Spinner)
+## Button loading (`Spinner`)
 
-There is no `Spinner` component. Use React Native's `ActivityIndicator` with a disabled `Button`.
+Use the registry `Spinner` component (or React Native's `ActivityIndicator`) inside a disabled `Button`.
 
 ```tsx
 import { ActivityIndicator } from "react-native"
@@ -232,6 +232,6 @@ import { ActivityIndicator } from "react-native"
 
 ---
 
-## There is no toast/Sonner
+## Toast notifications (`Sonner`)
 
-lvcn ships no toast/`Sonner` component. For transient feedback, use an inline `Alert`, a `Dialog`, or a third-party Expo/RN toast library of the user's choice — don't reference `sonner`/`toast()` from web shadcn.
+lvcn ships a `Sonner` toast component (`npx lvcn-ui add sonner`). Use it for transient feedback alongside `Alert` or `Dialog` when needed.

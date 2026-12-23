@@ -17,7 +17,7 @@ const __dirname = path.dirname(__filename)
  *   0.1.4         ->  stable  ->  <base>
  *
  * The build scripts apply the identical rule when deciding where to WRITE
- * (see scripts/lib/registry-channel.cjs), so `lvcn@beta` and `r/beta` can never drift
+ * (see scripts/lib/registry-channel.cjs), so `lvcn-ui@beta` and `r/beta` can never drift
  * apart. Stable installs keep reading `r/*` even after a beta registry is published.
  */
 export type RegistryChannel = "stable" | "beta"
@@ -25,9 +25,11 @@ export type RegistryChannel = "stable" | "beta"
 /** Explicit override set by a command's `--channel` flag. */
 let channelOverride: RegistryChannel | undefined
 
-/** True for any `-beta.*` prerelease version. */
+/** True for any `-beta` / `-beta.*` prerelease version (ignoring `+build` metadata). */
 export function isBetaVersion(value: string): boolean {
-  return value.includes("-beta.")
+  if (typeof value !== "string") return false
+  const withoutBuild = value.split("+", 1)[0]!
+  return /-beta(?:\.|$)/.test(withoutBuild)
 }
 
 /**
@@ -38,19 +40,20 @@ export function setRegistryChannel(channel: RegistryChannel | undefined) {
   channelOverride = channel
 }
 
-/** Active channel: explicit flag first, otherwise derived from the package version. */
-export function resolveRegistryChannel(): RegistryChannel {
+/** Active channel: explicit argument/flag first, otherwise derived from the package version. */
+export function resolveRegistryChannel(explicitChannel?: RegistryChannel): RegistryChannel {
+  if (explicitChannel) return explicitChannel
   if (channelOverride) return channelOverride
   return isBetaVersion(version) ? "beta" : "stable"
 }
 
 /** Workspace-relative registry roots, most specific first. */
 const LOCAL_REGISTRY_RELATIVE = [
-  "../../../apps/v2/public/r",
-  "../../../../apps/v2/public/r",
-  "../../apps/v2/public/r",
-  "../../../../../apps/v2/public/r",
-  "../../../../../../apps/v2/public/r",
+  "../../../apps/v3/public/r",
+  "../../../../apps/v3/public/r",
+  "../../apps/v3/public/r",
+  "../../../../../apps/v3/public/r",
+  "../../../../../../apps/v3/public/r",
 ]
 
 /**
@@ -61,12 +64,12 @@ const LOCAL_REGISTRY_RELATIVE = [
  *   2. A locally served registry inside this workspace (monorepo development).
  *   3. The published registry for the active channel.
  */
-export function getRegistryUrl(): string {
+export function getRegistryUrl(explicitChannel?: RegistryChannel): string {
   if (process.env.LVCN_REGISTRY_URL) {
     return process.env.LVCN_REGISTRY_URL
   }
 
-  const channel = resolveRegistryChannel()
+  const channel = resolveRegistryChannel(explicitChannel)
   const suffix = channel === "beta" ? "beta" : ""
 
   for (const relative of LOCAL_REGISTRY_RELATIVE) {

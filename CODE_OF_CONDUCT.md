@@ -36,7 +36,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ## Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement at our repository contact channels. All complaints will be reviewed and investigated promptly and fairly.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement via the [IndeLabsUI/lvcn-ui GitHub repository](https://github.com/IndeLabsUI/lvcn-ui) (or privately through the repository's [Security tab](https://github.com/IndeLabsUI/lvcn-ui/security) when confidentiality is required). All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 

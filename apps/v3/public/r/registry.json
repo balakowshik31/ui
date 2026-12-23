@@ -1,0 +1,604 @@
+{
+  "$schema": "https://lvcn.vercel.app/schema/registry.json",
+  "schemaVersion": 3,
+  "name": "lvcn-ui",
+  "channel": "stable",
+  "engines": [
+    "nativewind",
+    "uniwind"
+  ],
+  "styles": [
+    {
+      "name": "nova",
+      "label": "Nova",
+      "description": "Compact, restrained, tight cards"
+    },
+    {
+      "name": "vega",
+      "label": "Vega",
+      "description": "Balanced, classic default"
+    },
+    {
+      "name": "maia",
+      "label": "Maia",
+      "description": "Spacious and strongly rounded"
+    },
+    {
+      "name": "lyra",
+      "label": "Lyra",
+      "description": "Technical, compact, square"
+    },
+    {
+      "name": "mira",
+      "label": "Mira",
+      "description": "Dense, compact controls and type"
+    },
+    {
+      "name": "luma",
+      "label": "Luma",
+      "description": "Soft, rounded, comfortable"
+    },
+    {
+      "name": "sera",
+      "label": "Sera",
+      "description": "Editorial, square, uppercase accents"
+    },
+    {
+      "name": "rhea",
+      "label": "Rhea",
+      "description": "Soft, pill-oriented, approachable"
+    }
+  ],
+  "styleAliases": {
+    "default": "vega",
+    "new-york": "vega"
+  },
+  "iconLibraries": [
+    "expo",
+    "heroicons",
+    "hugeicons",
+    "lucide",
+    "phosphor",
+    "remixicon",
+    "tabler"
+  ],
+  "blocks": [
+    "dashboard-01",
+    "dashboard-02",
+    "login-01",
+    "login-02",
+    "login-03",
+    "login-04",
+    "signup-01",
+    "signup-02",
+    "signup-03",
+    "stats-01"
+  ],
+  "items": [
+    {
+      "name": "accordion",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/accordion"
+      ],
+      "registryDependencies": [
+        "icon",
+        "text",
+        "utils",
+        "semantic-icon",
+        "primitives"
+      ]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/alert-dialog@^1.5.2",
+        "@rn-primitives/portal@^1.5.2"
+      ],
+      "registryDependencies": [
+        "button",
+        "native-only-animated-view",
+        "text",
+        "utils",
+        "primitives"
+      ]
+    },
+    {
+      "name": "alert",
+      "type": "registry:ui",
+      "dependencies": [],
+      "registryDependencies": [
+        "icon",
+        "text",
+        "utils",
+        "semantic-icon",
+        "primitives"
+      ]
+    },
+    {
+      "name": "aspect-ratio",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/aspect-ratio"
+      ],
+      "registryDependencies": []
+    },
+    {
+      "name": "avatar",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/avatar"
+      ],
+      "registryDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/slot",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "text",
+        "utils",
+        "primitives"
+      ]
+    },
+    {
+      "name": "bottom-sheet",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/dialog",
+        "react-native-reanimated",
+        "react-native-screens"
+      ],
+      "registryDependencies": [
+        "semantic-icon",
+        "icon",
+        "primitives",
+        "text",
+        "utils",
+        "native-only-animated-view"
+      ]
+    },
+    {
+      "name": "breadcrumb",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/slot"
+      ],
+      "registryDependencies": [
+        "semantic-icon",
+        "icon",
+        "primitives",
+        "text",
+        "utils"
+      ]
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "text",
+        "utils",
+        "primitives"
+      ]
+    },
+    {
+      "name": "calendar",
+      "type": "registry:ui",
+      "dependencies": [],
+      "registryDependencies": [
+        "semantic-icon",
+        "icon",
+        "primitives",
+        "select",
+        "utils"
+      ]
+    },
+    {
+      "name": "card",
+      "type": "registry:ui",
+      "dependencies": [],
+      "registryDependencies": [
+        "text",
+        "utils",
+        "primitives"
+      ]
+    },
+    {
+      "name": "carousel",
+      "type": "registry:ui",
+      "dependencies": [],
+      "registryDependencies": [
+        "semantic-icon",
+        "icon",
+        "primitives",
+        "utils"
+      ]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/checkbox"
+      ],
+      "registryDependencies": [
+        "icon",
+        "utils",
+        "semantic-icon"
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/collapsible"
+      ],
+      "registryDependencies": []
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/context-menu@^1.5.2",
+        "@rn-primitives/portal@^1.5.2"
+      ],
+      "registryDependencies": [
+        "icon",
+        "native-only-animated-view",
+        "text",
+        "utils",
+        "semantic-icon",
+        "primitives"
+      ]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/dialog@^1.5.2",
+        "@rn-primitives/portal@^1.5.2"
+      ],
+      "registryDependencies": [
+        "icon",
+        "native-only-animated-view",
+        "utils",
+        "semantic-icon",
+        "primitives"
+      ]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/dropdown-menu@^1.5.2",
+        "@rn-primitives/portal@^1.5.2"
+      ],
+      "registryDependencies": [
+        "icon",
+        "native-only-animated-view",
+        "text",
+        "utils",
+        "semantic-icon",
+        "primitives"
+      ]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/hover-card@^1.5.2",
+        "@rn-primitives/portal@^1.5.2"
+      ],
+      "registryDependencies": [
+        "native-only-animated-view",
+        "text",
+        "utils"
+      ]
+    },
+    {
+      "name": "icon",
+      "type": "registry:ui",
+      "dependencies": [
+        "nativewind"
+      ],
+      "registryDependencies": [
+        "text",
+        "utils",
+        "semantic-icon"
+      ]
+    },
+    {
+      "name": "input-otp",
+      "type": "registry:ui",
+      "dependencies": [],
+      "registryDependencies": [
+        "primitives",
+        "text",
+        "utils"
+      ]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "primitives"
+      ]
+    },
+    {
+      "name": "label",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/label"
+      ],
+      "registryDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "menubar",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/menubar",
+        "@rn-primitives/portal@^1.5.2"
+      ],
+      "registryDependencies": [
+        "icon",
+        "native-only-animated-view",
+        "text",
+        "utils",
+        "semantic-icon",
+        "primitives"
+      ]
+    },
+    {
+      "name": "native-only-animated-view",
+      "type": "registry:ui",
+      "dependencies": [],
+      "registryDependencies": []
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/popover@^1.5.2",
+        "@rn-primitives/portal@^1.5.2"
+      ],
+      "registryDependencies": [
+        "native-only-animated-view",
+        "text",
+        "utils"
+      ]
+    },
+    {
+      "name": "primitives",
+      "type": "registry:ui",
+      "dependencies": [],
+      "registryDependencies": []
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/progress"
+      ],
+      "registryDependencies": [
+        "utils",
+        "primitives"
+      ]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/radio-group"
+      ],
+      "registryDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/select",
+        "@rn-primitives/portal@^1.5.2"
+      ],
+      "registryDependencies": [
+        "icon",
+        "native-only-animated-view",
+        "text",
+        "utils",
+        "semantic-icon",
+        "primitives"
+      ]
+    },
+    {
+      "name": "semantic-icon",
+      "type": "registry:ui",
+      "dependencies": [
+        "lucide-react-native@1.24.0",
+        "react-native-svg"
+      ],
+      "registryDependencies": []
+    },
+    {
+      "name": "separator",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/separator"
+      ],
+      "registryDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/dialog",
+        "react-native-reanimated",
+        "react-native-screens"
+      ],
+      "registryDependencies": [
+        "semantic-icon",
+        "icon",
+        "primitives",
+        "text",
+        "utils",
+        "native-only-animated-view"
+      ]
+    },
+    {
+      "name": "sidebar",
+      "type": "registry:ui",
+      "dependencies": [
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "semantic-icon",
+        "icon",
+        "primitives",
+        "separator",
+        "skeleton",
+        "text",
+        "utils"
+      ]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "primitives"
+      ]
+    },
+    {
+      "name": "sonner",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/portal",
+        "react-native-reanimated",
+        "react-native-safe-area-context"
+      ],
+      "registryDependencies": [
+        "semantic-icon",
+        "icon",
+        "primitives",
+        "utils"
+      ]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "dependencies": [
+        "react-native-reanimated"
+      ],
+      "registryDependencies": [
+        "semantic-icon",
+        "primitives",
+        "utils"
+      ]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/switch"
+      ],
+      "registryDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "tabs",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/tabs"
+      ],
+      "registryDependencies": [
+        "text",
+        "utils"
+      ]
+    },
+    {
+      "name": "text",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/slot",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "utils"
+      ]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "dependencies": [],
+      "registryDependencies": [
+        "utils",
+        "primitives"
+      ]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/toggle-group",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "icon",
+        "text",
+        "toggle",
+        "utils"
+      ]
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/toggle",
+        "class-variance-authority"
+      ],
+      "registryDependencies": [
+        "icon",
+        "text",
+        "utils"
+      ]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "dependencies": [
+        "@rn-primitives/tooltip@^1.5.2",
+        "@rn-primitives/portal@^1.5.2"
+      ],
+      "registryDependencies": [
+        "native-only-animated-view",
+        "text",
+        "utils"
+      ]
+    },
+    {
+      "name": "utils",
+      "type": "registry:lib",
+      "dependencies": [
+        "clsx",
+        "tailwind-merge"
+      ],
+      "registryDependencies": []
+    }
+  ]
+}
