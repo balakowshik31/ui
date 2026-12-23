@@ -12,7 +12,7 @@ import { Logo } from '@/components/ui/logo';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
 
 const DOCS_URL = 'https://lvcn.vercel.app/docs';
-const GITHUB_URL = 'https://github.com/lvcn/ui';
+const GITHUB_URL = 'https://github.com/IndeLabsUI/lvcn-ui';
 
 function openExternal(url: string) {
   void WebBrowser.openBrowserAsync(url);

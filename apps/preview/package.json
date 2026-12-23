@@ -112,7 +112,9 @@
   "scripts": {
     "start": "expo start --web",
     "dev": "expo start --web",
-    "reset-project": "node ./scripts/reset-project.js",
+    "build": "expo export -p web",
+    "check-types": "tsc --noEmit",
+    "test": "node --test src/lib/__tests__/*.test.mjs",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",

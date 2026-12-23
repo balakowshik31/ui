@@ -26,10 +26,8 @@ describe("runAdd", () => {
     // Create temporary workspace directory
     tempCwd = await mkdtemp(path.join(os.tmpdir(), "lvcn-test-add-cwd-"))
 
-    // Point LVCN_REGISTRY_URL at the locally served registry for THIS release channel.
-    // The package is on the beta line, so the beta root is the registry under test; the
-    // stable root is a frozen baseline artifact and is deliberately not exercised here.
-    process.env.LVCN_REGISTRY_URL = path.resolve(__dirname, "../../../../apps/v2/public/r/beta")
+    // Point LVCN_REGISTRY_URL at the locally built beta registry root so tests cover beta items (e.g. motion).
+    process.env.LVCN_REGISTRY_URL = path.resolve(__dirname, "../../../../apps/v3/public/r/beta")
 
     vi.mocked(execa).mockResolvedValue({} as any)
   })

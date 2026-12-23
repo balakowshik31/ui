@@ -16,11 +16,19 @@ const port = Number(process.argv[3] || 8099);
 
 http
   .createServer((req, res) => {
-    const requested = decodeURIComponent((req.url || '/').split('?')[0]);
-    const target = path.join(root, requested);
+    let requested;
+    try {
+      requested = decodeURIComponent((req.url || '/').split('?')[0]);
+    } catch {
+      res.writeHead(400).end('bad request');
+      return;
+    }
 
-    // Refuse anything that escapes the served root.
-    if (!target.startsWith(root)) {
+    const relative = requested.replace(/^\/+/, '');
+    const target = path.resolve(root, relative);
+
+    // Refuse anything that escapes the served root (including sibling prefix tricks).
+    if (target !== root && !target.startsWith(root + path.sep)) {
       res.writeHead(403).end('forbidden');
       return;
     }

@@ -30,7 +30,7 @@ The `lvcn.json` fields you care about: `style`, `styleEngine`, `tsx`, `tailwind.
 
 ## Principles
 
-1. **Use existing components first.** Check the 33 registry components (below) and the installed `components` list before writing custom UI.
+1. **Use existing components first.** Check the 42 registry UI components (below; plus `utils`, `primitives`, and `semantic-icon`) and the installed `components` list before writing custom UI.
 2. **Compose, don't reinvent.** Settings screen = `Card` + `Label` + form controls + `Switch`. Menu = `DropdownMenu` + items. Confirmation = `AlertDialog`.
 3. **Use built-in variants before custom styles.** `variant="outline"`, `size="sm"`, etc.
 4. **Use semantic color tokens.** `bg-primary`, `text-muted-foreground` — never raw values like `bg-blue-500`.
@@ -123,7 +123,7 @@ import { Icon } from "@/components/ui/icon"
 
 ## Component Selection
 
-Only these components exist in the registry. Do **not** reference web-shadcn components that are absent (no `Sheet`, `Drawer`, `Command`, `Sidebar`, `Chart`, `Table`, `Sonner`/toast, `Field`, `InputGroup`, `Empty`, `Spinner`, `Slider`, `Breadcrumb`, `Pagination`, `Combobox`, `InputOTP`).
+Only these components exist in the registry (41 stable + `motion` in beta; plus infrastructure items `utils`, `primitives`, `semantic-icon`). Do **not** reference web-shadcn components that are still absent (no `Drawer`, `Command`, `Chart`, `Table`, `Field`, `InputGroup`, `Empty`, `Slider`, `Pagination`, `Combobox`).
 
 | Need                        | Use                                                                       |
 | --------------------------- | ------------------------------------------------------------------------- |
@@ -142,7 +142,7 @@ Only these components exist in the registry. Do **not** reference web-shadcn com
 | Icons                       | `Icon` (with `as={...}`)                                                  |
 | Native-only animation       | `NativeOnlyAnimatedView`                                                   |
 
-Full list (33): `accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `button`, `card`, `checkbox`, `collapsible`, `context-menu`, `dialog`, `dropdown-menu`, `hover-card`, `icon`, `input`, `label`, `menubar`, `native-only-animated-view`, `popover`, `progress`, `radio-group`, `select`, `separator`, `skeleton`, `switch`, `tabs`, `text`, `textarea`, `toggle`, `toggle-group`, `tooltip`, `utils`.
+Full list (42 UI components, 41 stable + 1 beta `motion`, plus `primitives`, `semantic-icon`, `utils`): `accordion`, `alert`, `alert-dialog`, `aspect-ratio`, `avatar`, `badge`, `bottom-sheet`, `breadcrumb`, `button`, `calendar`, `card`, `carousel`, `checkbox`, `collapsible`, `context-menu`, `dialog`, `dropdown-menu`, `hover-card`, `icon`, `input`, `input-otp`, `label`, `menubar`, `motion` (beta), `native-only-animated-view`, `popover`, `progress`, `radio-group`, `select`, `separator`, `sheet`, `sidebar`, `skeleton`, `sonner`, `spinner`, `switch`, `tabs`, `text`, `textarea`, `toggle`, `toggle-group`, `tooltip`.
 
 ## Key Fields (from `lvcn.json`)
 
@@ -197,8 +197,8 @@ npx lvcn-ui@latest add dialog --overwrite         # overwrite existing files
 
 # Apply a theme preset to an existing project.
 npx lvcn-ui@latest apply nova                     # named preset or style name
-npx lvcn-ui@latest apply a2r6bw                   # preset code from the web builder
-npx lvcn-ui@latest apply nova --only theme,font   # only parts: theme | colors | font | radius
+npx lvcn-ui@latest apply b4rvdY0k5R                   # preset code from the web builder
+npx lvcn-ui@latest apply nova --only theme,font   # only parts: theme | colors | font | icons | radius
 
 # Inspect the current preset (read-only).
 npx lvcn-ui@latest present

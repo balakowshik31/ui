@@ -26,12 +26,14 @@ const path = require('path');
 const LVCN_ROOT = path.resolve(__dirname, '../../../..');
 const PACKAGE_JSON = path.join(__dirname, '../../package.json');
 
-const STABLE_RELATIVE = 'apps/v2/public/r';
-const BETA_RELATIVE = 'apps/v2/public/r/beta';
+const STABLE_RELATIVE = 'apps/v3/public/r';
+const BETA_RELATIVE = 'apps/v3/public/r/beta';
 
-/** True for any `-beta.*` prerelease version. */
+/** True for any `-beta` / `-beta.*` prerelease version (ignoring `+build` metadata). */
 function isBetaVersion(version) {
-  return typeof version === 'string' && version.includes('-beta.');
+  if (typeof version !== 'string') return false;
+  const withoutBuild = version.split('+', 1)[0];
+  return /-beta(?:\.|$)/.test(withoutBuild);
 }
 
 function packageVersion() {
@@ -56,7 +58,7 @@ function resolveChannel() {
   return isBetaVersion(packageVersion()) ? 'beta' : 'stable';
 }
 
-/** Registry root relative to the repository root, e.g. `apps/v2/public/r/beta`. */
+/** Registry root relative to the repository root, e.g. `apps/v3/public/r/beta`. */
 function registryRelativeRoot() {
   return resolveChannel() === 'beta' ? BETA_RELATIVE : STABLE_RELATIVE;
 }

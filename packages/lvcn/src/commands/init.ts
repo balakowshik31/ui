@@ -48,8 +48,9 @@ const __dirname = path.dirname(__filename)
 // under `packages/templates/<styleEngine>/<expoVersion>` in this repo and are fetched at
 // runtime via a sparse checkout (shadcn-style), so they are not bundled with
 // the published CLI. Override with LVCN_GITHUB_URL for forks/testing.
-const GITHUB_REPO_URL =
-  process.env.LVCN_GITHUB_URL ?? "https://github.com/lvcn/ui.git"
+function getGithubRepoUrl(): string {
+  return process.env.LVCN_GITHUB_URL ?? "https://github.com/IndeLabsUI/lvcn-ui.git"
+}
 
 const TEMPLATE_EXPO_VERSIONS = ["54", "57"] as const
 type TemplateExpoVersion = (typeof TEMPLATE_EXPO_VERSIONS)[number]
@@ -159,23 +160,33 @@ async function materializeTemplate(
   }
 
   // Clone only the template directory from GitHub using sparse checkout.
-  const templatePath = path.join(os.tmpdir(), `lvcn-template-${Date.now()}`)
-  await execa("git", [
-    "clone",
-    "--depth",
-    "1",
-    "--filter=blob:none",
-    "--sparse",
-    GITHUB_REPO_URL,
-    templatePath,
-  ])
-  await execa("git", [
-    "-C",
-    templatePath,
-    "sparse-checkout",
-    "set",
-    `packages/templates/${styleEngine}/${expoVersion}`,
-  ])
+  const repoUrl = getGithubRepoUrl()
+  const isHttps = repoUrl.startsWith("https://")
+  const templatePath = fs.mkdtempSync(path.join(os.tmpdir(), "lvcn-template-"))
+  try {
+    const cloneArgs = [
+      "clone",
+      "--depth",
+      "1",
+      "--filter=blob:none",
+      "--sparse",
+      ...(isHttps ? ["--protocol=https"] : []),
+      "--",
+      repoUrl,
+      templatePath,
+    ]
+    await execa("git", cloneArgs)
+    await execa("git", [
+      "-C",
+      templatePath,
+      "sparse-checkout",
+      "set",
+      `packages/templates/${styleEngine}/${expoVersion}`,
+    ])
+  } catch (err) {
+    fs.removeSync(templatePath)
+    throw err
+  }
 
   const dir = path.resolve(
     templatePath,
@@ -187,7 +198,7 @@ async function materializeTemplate(
   if (!fs.existsSync(dir)) {
     fs.removeSync(templatePath)
     throw new Error(
-      `Template "${styleEngine}" for Expo SDK ${expoVersion} not found in ${GITHUB_REPO_URL}`
+      `Template "${styleEngine}" for Expo SDK ${expoVersion} not found in ${repoUrl}`
     )
   }
 
@@ -239,7 +250,9 @@ export async function runInit(options: z.infer<typeof initOptionsSchema>) {
 
   // Resolve --preset if provided.
   if (options.preset) {
-    const namedPreset = DEFAULT_PRESETS[options.preset as keyof typeof DEFAULT_PRESETS]
+    const namedPreset = Object.hasOwn(DEFAULT_PRESETS, options.preset)
+      ? DEFAULT_PRESETS[options.preset as keyof typeof DEFAULT_PRESETS]
+      : undefined
     let warnings: string[] = []
     if (namedPreset) {
       const { title, description, ...config } = namedPreset
@@ -258,7 +271,8 @@ export async function runInit(options: z.infer<typeof initOptionsSchema>) {
       options.preset === "new-york"
     ) {
       const normalized = normalizePreset({ style: options.preset })
-      presetConfig = DEFAULT_PRESETS[normalized.config.style]
+      const { title, description, ...config } = DEFAULT_PRESETS[normalized.config.style]
+      presetConfig = config
       warnings = normalized.warnings
     } else {
       console.error(pc.red(`Unknown preset: ${options.preset}`))
@@ -458,7 +472,14 @@ export async function runInit(options: z.infer<typeof initOptionsSchema>) {
       throw new Error("Package manager is required.")
     }
 
-    projectPath = path.join(cwd, projectName!)
+    const resolvedCwd = path.resolve(cwd)
+    if (!projectName || projectName.includes("\0") || path.isAbsolute(projectName)) {
+      throw new Error(`Invalid project name: "${projectName}"`)
+    }
+    projectPath = path.resolve(resolvedCwd, projectName)
+    if (!projectPath.startsWith(resolvedCwd + path.sep)) {
+      throw new Error(`Project name must stay inside ${resolvedCwd}: "${projectName}"`)
+    }
 
     // Check if project path exists and has files
     if (fs.existsSync(projectPath) && fs.readdirSync(projectPath).length > 0 && !options.force) {
@@ -674,9 +695,11 @@ export async function runInit(options: z.infer<typeof initOptionsSchema>) {
     // Copy template files
     fs.copySync(templateDir, projectPath, {
       filter: (src) => {
+        const rel = path.relative(templateDir, src)
+        const parts = rel ? rel.split(path.sep) : []
         const basename = path.basename(src)
         return (
-          !src.includes("node_modules") &&
+          !parts.includes("node_modules") &&
           basename !== ".git" &&
           basename !== ".expo" &&
           basename !== ".claude"
@@ -896,7 +919,11 @@ function destructiveForeground(format: "oklch" | "hsl"): string {
 }
 
 function getStyleVars(style: string, styleEngine: "nativewind" | "uniwind", baseColor: string, theme?: string, chartColor?: string, fontKey?: string, radiusKey?: string, fontHeadingKey?: string, menuAccent?: string, menuColor?: string): string {
-  const styleConfig: StyleConfig = STYLE_CONFIGS[style] ?? STYLE_CONFIGS[DEFAULT_PRESET_CONFIG.style]!;
+  const styleConfig: StyleConfig = (
+    Object.hasOwn(STYLE_CONFIGS, style)
+      ? STYLE_CONFIGS[style]
+      : STYLE_CONFIGS[DEFAULT_PRESET_CONFIG.style]
+  )!;
 
   // Resolve the canonical inputs. Unknown/omitted values fall back safely:
   //   - base color  → the style's default base color
@@ -929,11 +956,11 @@ function getStyleVars(style: string, styleEngine: "nativewind" | "uniwind", base
     ? RADIUS_VALUES[effectiveRadiusName]
     : styleConfig.radius;
   const fontSans =
-    fontKey && fontKey in FONT_FAMILIES
+    fontKey && Object.hasOwn(FONT_FAMILIES, fontKey)
       ? FONT_FAMILIES[fontKey as keyof typeof FONT_FAMILIES]
       : styleConfig.fontSans;
   const fontHeading =
-    fontHeadingKey && fontHeadingKey !== "inherit" && fontHeadingKey in FONT_FAMILIES
+    fontHeadingKey && fontHeadingKey !== "inherit" && Object.hasOwn(FONT_FAMILIES, fontHeadingKey)
       ? FONT_FAMILIES[fontHeadingKey as keyof typeof FONT_FAMILIES]
       : fontSans;
   const resolvedMenuColor =
@@ -1260,10 +1287,11 @@ export function configureTailwindConfig(projectPath: string, templateTailwindPat
   const patches: string[] = []
 
   const hasNativewindThemeImport = /require\(\s*["']nativewind\/theme["']\s*\)/.test(content)
-  const hasHairlineWidthDecl = /\bhairlineWidth\b/.test(content)
+  let hasHairlineWidthDecl = /\bhairlineWidth\b/.test(content)
 
   if (!hasNativewindThemeImport) {
     content = `const { hairlineWidth } = require("nativewind/theme");\n` + content
+    hasHairlineWidthDecl = true
     patches.push("nativewind/theme import")
   } else if (!hasHairlineWidthDecl) {
     // The require exists but doesn't destructure hairlineWidth; leave alone to avoid breakage.

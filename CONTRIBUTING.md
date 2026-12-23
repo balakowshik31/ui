@@ -1,89 +1,113 @@
 # Contributing to lvcn
 
-lvcn is a React Native, Expo, TypeScript, and Tailwind CSS (NativeWind/Uniwind) component library.
+`lvcn-ui` is a React Native, Expo, TypeScript, and Tailwind CSS (NativeWind / Uniwind) component library.
 
 ## Before You Open a PR
-Run the project checks before submitting changes:
+
+Run the workspace checks before submitting changes:
 
 ```bash
 pnpm install
 pnpm build
 pnpm check-types
+pnpm lint
+pnpm test
 pnpm format
 ```
 
-- `pnpm build` triggers Turborepo to build the CLI package, templates, and the documentation app.
-- `pnpm check-types` runs strict TypeScript typechecks across the entire workspace.
-- `pnpm format` formats the codebase with Prettier.
+- `pnpm build` builds the CLI package (`packages/lvcn`) and the documentation app (`apps/v3`).
+- `pnpm check-types` runs TypeScript typechecking across workspace packages that implement `check-types`.
+- `pnpm lint` runs ESLint across workspace packages.
+- `pnpm test` runs Vitest and Node test suites across workspace packages.
+- `pnpm format` formats the codebase with Prettier (respecting `.prettierignore`).
 
 ## Monorepo Structure
-- **`apps/v2`**: Next.js documentation site (Fumadocs) and static registry host (`apps/v2/public/r`).
-- **`apps/preview`**: Expo Web app for component live-previews and developer testing.
-- **`packages/lvcn`**: The core `lvcn` CLI tool.
-- **`packages/templates`**: Base project templates for both NativeWind and Uniwind.
+
+- **`apps/v3`**: Next.js documentation site (Fumadocs) and static registry host (`apps/v3/public/r`).
+- **`apps/preview`**: Expo Web app (`@lvcn/preview`) for live component, block, and customizer previews.
+- **`packages/lvcn`**: The `lvcn-ui` CLI, preset codec, `design-system/`, canonical `registry-src/`, and build scripts.
+- **`packages/templates`**: Base Expo project templates for NativeWind and Uniwind (SDK 54 and 57).
+- **`skills/lvcn`**: Agent skill reference docs synced with the CLI and design system.
 
 ## Component & Styling Conventions
-Every component follows the same architectural and style guidelines:
 
-- **Accessible Primitives**: Leverage `@rn-primitives` to ensure accessibility and cross-platform consistency.
-- **Theme Variables**: Use design tokens and CSS variables (e.g. `bg-background`, `text-foreground`, `border-border`) so that components adapt cleanly to style engines and theme shifts.
-- **Engine Portability**: Ensure Tailwind class strings work reliably across both engines: **NativeWind** and **Uniwind**. Keep components self-contained.
-- **Dark Mode**: Support light and dark mode out-of-the-box using Tailwind's `dark:` modifier class.
-- **Imports & Bundler**: Keep imports clean using `@/components/ui/` or `@/lib/`. The registry build resolves and packages these internal dependencies together when components are published.
-- **Registry Compilation**: If you add or edit a component, regenerate the registry JSON files in `apps/v2/public/r` using:
+- **Accessible Primitives**: Leverage `@rn-primitives` for accessibility and cross-platform consistency.
+- **Theme Variables**: Use semantic design tokens (`bg-background`, `text-foreground`, `border-border`) so components adapt cleanly across engines and presets.
+- **Engine Portability**: Ensure Tailwind class strings work cleanly across both **NativeWind** and **Uniwind**.
+- **Dark Mode**: Support light and dark modes with Tailwind's `dark:` modifier.
+- **Imports**: Keep internal imports clean using `@/components/ui/` or `@/lib/`.
+- **Registry Compilation**: Whenever you change `design-system/` or `registry-src/`, regenerate and verify the registry:
+
   ```bash
-  pnpm --filter lvcn-ui exec node scripts/build-registry.cjs
+  pnpm --filter lvcn-ui registry:build
+  pnpm --filter lvcn-ui registry:check
+  pnpm --filter lvcn-ui registry:validate
   ```
 
 ## Local Development & CLI Testing
-Start the workspace development server:
+
 ```bash
 pnpm dev
 ```
-To test your local CLI changes:
-1. Build the CLI package:
+
+To test local CLI changes against a scratch folder:
+
+1. Build the CLI:
    ```bash
    pnpm --filter lvcn-ui build
    ```
-2. Run the built CLI against a scratch/temporary folder, directing it to your local registry files:
+2. Run against the local registry:
    ```bash
-   LVCN_REGISTRY_URL=/absolute/path/to/apps/v2/public/r node packages/lvcn/dist/index.js init
+   LVCN_REGISTRY_URL=/absolute/path/to/apps/v3/public/r node packages/lvcn/dist/index.js init
+   LVCN_REGISTRY_URL=/absolute/path/to/apps/v3/public/r node packages/lvcn/dist/index.js add button
    ```
-3. Add a component:
-   ```bash
-   LVCN_REGISTRY_URL=/absolute/path/to/apps/v2/public/r node packages/lvcn/dist/index.js add button
-   ```
-4. Run CLI unit tests:
+3. Run tests:
    ```bash
    pnpm --filter lvcn-ui test
    ```
 
 ## Registry Structure
-Component definitions are compiled into JSON and served statically from `apps/v2/public/r`:
+
+Compiled registry definitions live under `apps/v3/public/r` (and `apps/v3/public/r/beta` for prereleases):
+
+```text
+apps/v3/public/r/
+  registry.json                                  # Canonical v3 root index
+  styles/index.json                              # Active style list
+  styles/<engine>/<style>/<component>.json       # Component items (plus index.json)
+  blocks/index.json                              # Block list
+  blocks/<style>/<block>.json                    # Styled block items
+  icons/<engine>/<iconLibrary>/semantic-icon.json
 ```
-apps/v2/public/r/styles/<engine>/<style>/<component>.json
-```
+
 - `<engine>` is `nativewind` or `uniwind`.
-- `<style>` is `default`, `new-york`, etc.
-- Locally, the CLI reads directly from the registry folder on disk via the `LVCN_REGISTRY_URL` environment variable.
+- Active `<style>` values are `nova`, `vega`, `maia`, `lyra`, `mira`, `luma`, `sera`, and `rhea` (`default` and `new-york` are legacy aliases mapped via `aliases.json`).
 
 ## Publishing Releases (Maintainers Only)
-To publish prerelease versions of the CLI during the beta phase:
+
+Use the workspace scripts in `packages/lvcn`:
+
 ```bash
-cd packages/lvcn
-npm version prerelease --preid=beta
-pnpm build
-npm publish
-npm dist-tag add lvcn@<version> beta
+pnpm --filter lvcn-ui version:beta
+pnpm --filter lvcn-ui build
+pnpm --filter lvcn-ui release:beta
+```
+
+For manual dist-tag management, use the published package name `lvcn-ui`:
+
+```bash
+npm dist-tag add lvcn-ui@<version> beta
 ```
 
 ## Pull Requests
-- Open or comment on an issue before starting larger work.
-- Create a fork or feature branch.
-- Keep changes focused and include the component source, preview, and registry entry together in a PR.
-- Open a pull request against `main`.
+
+- Open or comment on an issue on [IndeLabsUI/lvcn-ui](https://github.com/IndeLabsUI/lvcn-ui) before starting large changes.
+- Create a feature branch from `main`.
+- Include component source, preview updates, docs, and regenerated registry JSON together when applicable.
 
 ## About
+
 Tailwind CSS components for React Native and Expo. Copy, paste, done.
 
-[lvcn.vercel.app](https://lvcn.vercel.app)
+- Website: [lvcn.vercel.app](https://lvcn.vercel.app)
+- Repository: [github.com/IndeLabsUI/lvcn-ui](https://github.com/IndeLabsUI/lvcn-ui)

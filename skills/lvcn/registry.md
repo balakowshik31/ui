@@ -15,7 +15,7 @@ LVCN_REGISTRY_URL=https://your-registry/r npx lvcn-ui@latest add button
 LVCN_REGISTRY_URL=/abs/path/to/registry/r npx lvcn-ui@latest add button   # local dir or file://
 ```
 
-When run from inside the lvcn monorepo, the CLI also auto-detects a locally served registry (`apps/v2/public/r`) if `LVCN_REGISTRY_URL` is unset.
+When run from inside the lvcn monorepo, the CLI also auto-detects a locally served registry (`apps/v3/public/r`) if `LVCN_REGISTRY_URL` is unset.
 
 ## Item Resolution Path
 

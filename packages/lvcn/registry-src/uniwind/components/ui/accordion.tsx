@@ -44,7 +44,7 @@ function AccordionItem({
         className
       )}
       value={value}
-      asChild
+      asChild={Platform.OS !== 'web'}
       {...props}>
       <Animated.View
         className="native:overflow-hidden"
@@ -84,7 +84,7 @@ function AccordionTrigger({
         Platform.select({ web: 'group-hover:underline' })
       )}>
       <AccordionPrimitive.Header>
-        <AccordionPrimitive.Trigger {...props} asChild={Platform.OS !== 'web'}>
+        <AccordionPrimitive.Trigger {...props} asChild>
           <Trigger
             className={cn(
               'flex-row items-start justify-between gap-4 rounded-md py-4 disabled:opacity-50',

@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "oooooo",
-    "slug": "oooooo",
+    "name": "lvcn-preview",
+    "slug": "lvcn-preview",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "oooooo",
+    "scheme": "lvcnpreview",
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon"
@@ -52,11 +52,7 @@
       "reactCompiler": true
     },
     "extra": {
-      "router": {},
-      "eas": {
-        "projectId": "196ad478-565b-467a-931f-c0d70e273fc5"
-      }
-    },
-    "owner": "xedolo6142"
+      "router": {}
+    }
   }
 }

@@ -16,22 +16,27 @@ for (const channel of ["beta", "stable"]) {
 }
 
 if (process.env.ENFORCE_STABLE_COMMIT_FREEZE === "1") {
+  const freezeRef = process.env.STABLE_FREEZE_REF;
+  if (!freezeRef) {
+    console.error(
+      "ENFORCE_STABLE_COMMIT_FREEZE=1 requires STABLE_FREEZE_REF to be set to a valid git ref.",
+    );
+    process.exit(1);
+  }
   const freeze = spawnSync(
     "git",
     [
       "diff",
       "--quiet",
-      "e690c97f00dcdcecf463f7ccbccb9d1edca58ad",
+      freezeRef,
       "--",
-      "apps/v2/public/r/styles",
-      "apps/v2/public/r/blocks",
+      "apps/v3/public/r/styles",
+      "apps/v3/public/r/blocks",
     ],
     { cwd: workspaceRoot, stdio: "inherit" },
   );
   if (freeze.status !== 0) {
-    console.error(
-      "Frozen stable registry differs from e690c97f00dcdcecf463f7ccbccb9d1edca58ad",
-    );
+    console.error(`Frozen stable registry differs from ${freezeRef}`);
     process.exit(freeze.status || 1);
   }
 }

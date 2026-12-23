@@ -19,5 +19,8 @@
   "chartColor": "teal",
   "font": "space-grotesk",
   "iconLibrary": "lucide",
-  "radius": "medium"
+  "radius": "medium",
+  "fontHeading": "inherit",
+  "menuAccent": "subtle",
+  "menuColor": "default"
 }

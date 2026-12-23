@@ -1,27 +1,24 @@
 # lvcn 🚀
 
-`lvcn` is a CLI and registry tool for building premium, responsive, and customizable user interfaces for **Expo and React Native** projects. It is built from the ground up to support modern Tailwind CSS styling systems like **NativeWind** and **Uniwind**.
+`lvcn` (`lvcn-ui`) is a CLI and registry tool for building accessible, customizable user interfaces for **Expo and React Native** projects using **NativeWind** and **Uniwind** (Tailwind CSS).
 
-Inspired by `shadcn/ui`, `lvcn` allows you to copy and paste components directly into your codebase, giving you full control over the code, styling, and design implementation.
+Inspired by `shadcn/ui`, `lvcn-ui` copies component source directly into your codebase so you own the code, styling, and design tokens.
 
 ---
 
 ## Key Features
 
-- **Designed for Expo & React Native**: Tailwind CSS based component library optimized for mobile layouts, touch interactions, and cross-platform consistency.
-- **Full Source Ownership**: Components are added directly to your repository so you can customize them to your brand's specifications.
-- **Built-in CLI**: Seamless initialization and component staging using the custom `lvcn` CLI tool.
-- **Multiple CSS Paradigms**: Out-of-the-box templates supporting NativeWind v4 and Uniwind styles.
+- **Expo & React Native First**: Tailwind CSS component library optimized for mobile touch interactions, portals, and cross-platform consistency across iOS, Android, and Web.
+- **Full Source Ownership**: Components are written directly into your repository with no black-box runtime lock-in.
+- **Dual Style Engines**: Built-in support for **NativeWind** and **Uniwind** across Expo SDK `54` and `57` templates.
+- **Design Presets & Themes**: 8 active styles (`nova`, `vega`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`), 26 color themes, 28 Google Fonts, 7 icon libraries, and 10 ready-to-use blocks.
+- **Built-in CLI**: Initialize projects, add components/blocks, inspect or apply shareable preset codes, and manage design tokens.
 
 ---
 
-## Using lvcn
-
-The core engine of `lvcn` is managed through the CLI:
+## Using lvcn-ui
 
 ### 1. Initialization
-
-Set up your project configuration by running the initialization command in your target Expo/React Native repository:
 
 ```sh
 # Using npx
@@ -34,11 +31,9 @@ pnpm dlx lvcn-ui init
 bunx --bun lvcn-ui init
 ```
 
-This will create a `lvcn.json` configuration file and bootstrap the necessary folders and theme configurations.
+This creates a `lvcn.json` configuration file and bootstraps project folders, theme tokens, font loading, and styling configs.
 
 ### 2. Adding Components
-
-Install individual components (like `button`, `input`, `dialog`, etc.) directly into your application directory:
 
 ```sh
 # Add a single component
@@ -48,15 +43,28 @@ npx lvcn-ui add button
 npx lvcn-ui add input select checkbox
 ```
 
+### 3. Presets & Themes
+
+```sh
+# Inspect the current project preset code (read-only)
+npx lvcn-ui preset
+
+# Apply a shareable preset code or named preset
+npx lvcn-ui apply <code-or-name>
+```
+
 ---
 
 ## Monorepo Workspace Structure
 
-This repository is managed with **pnpm workspaces** and **Turborepo** to structure code cleanly:
+Managed with **pnpm workspaces** and **Turborepo**:
 
-* **[apps/v2](file:///c:/Users/saima/OneDrive/Desktop/expo-ui/lvcn/apps/v2)**: Next.js-based documentation application built using **Fumadocs** to showcase component APIs and examples.
-* **[packages/lvcn](file:///c:/Users/saima/OneDrive/Desktop/expo-ui/lvcn/packages/lvcn)**: The official `lvcn` CLI source code for project initialization and component delivery.
-* **[packages/templates](file:///c:/Users/saima/OneDrive/Desktop/expo-ui/lvcn/packages/templates)**: Source templates, registry definitions, and styling configurations for both `nativewind` and `uniwind`.
+- **[apps/v3](apps/v3)**: Next.js 16 + Fumadocs documentation site and static registry host (`apps/v3/public/r`).
+- **[apps/preview](apps/preview)**: Expo Web app (`@lvcn/preview`) powering live component, block, and customizer previews.
+- **[packages/lvcn](packages/lvcn)**: The `lvcn-ui` CLI (`lvcn` and `lvcn-ui` bins), preset codec, design-system catalog, canonical `registry-src`, and build/validation scripts.
+- **[packages/templates](packages/templates)**: Base Expo starter templates for `nativewind` and `uniwind` (SDK `54` and `57`).
+- **[skills/lvcn](skills/lvcn)**: Agent skill documentation and rules aligned with the `lvcn-ui` v3 CLI and registry.
+- **[tests/apps](tests/apps)**: Standalone Expo fixture apps for manual/regression verification (outside the default workspace install).
 
 ---
 
@@ -64,55 +72,61 @@ This repository is managed with **pnpm workspaces** and **Turborepo** to structu
 
 ### Prerequisites
 
-You need [Node.js >= 18](https://nodejs.org/) and [pnpm](https://pnpm.io/) installed.
+- [Node.js >= 22.13.0](https://nodejs.org/)
+- [pnpm 9](https://pnpm.io/)
 
 ```sh
-npm install -g pnpm
+npm install -g pnpm@9
 ```
 
 ### Installation
 
-Clone the repository and install all workspace dependencies:
-
 ```sh
-git clone https://github.com/lvcn/ui.git
-cd ui
+git clone https://github.com/IndeLabsUI/lvcn-ui.git
+cd lvcn-ui
 pnpm install
 ```
 
-### Running Development Servers
-
-To spin up all workspaces in watch/development mode:
+### Common Commands
 
 ```sh
+# Start all dev servers
 pnpm dev
-```
 
-To run tasks specifically for one app or package:
+# Build CLI and docs app
+pnpm build
 
-```sh
-# Start the v2 documentation app dev server
-pnpm --filter v2 dev
+# Run workspace typechecks
+pnpm check-types
+
+# Run tests
+pnpm test
+
+# Start the docs app
+pnpm --filter v3 dev
 
 # Build the CLI tool
 pnpm --filter lvcn-ui build
 
-# Run unit tests for CLI
+# Run CLI unit tests
 pnpm --filter lvcn-ui test
+
+# Rebuild & validate the registry
+pnpm --filter lvcn-ui registry:build
+pnpm --filter lvcn-ui registry:check
+pnpm --filter lvcn-ui registry:validate
 ```
 
 ---
 
 ## Contributing
 
-We welcome contributions to help improve the `lvcn` ecosystem! Please read our [Contributing Guide](CONTRIBUTING.md) to learn how to set up local environments, run tests, and open PRs.
-
-By participating, you agree to adhere to our [Code of Conduct](CODE_OF_CONDUCT.md).
+Please read our [Contributing Guide](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md) before opening a pull request.
 
 ## Security
 
-If you discover a security vulnerability in `lvcn`, please check our [Security Policy](SECURITY.md) to report it safely.
+To report a vulnerability safely, see our [Security Policy](SECURITY.md).
 
 ## License
 
-This project is licensed under the [Apache License 2.0](LICENSE).
+This project is licensed under the [MIT License](LICENSE).

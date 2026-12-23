@@ -83,7 +83,9 @@ describe('project font resources', () => {
     expect(result.packageSpecifiers).toEqual(['@expo-google-fonts/inter@0.4.2'])
     expect(content.match(/from '@expo-google-fonts\/inter'/g)).toHaveLength(1)
     expect(content).toContain('export const LVCN_HEADING_FONT_FACES')
-    expect(content).toContain("className.includes('font-heading')")
+    expect(content).toContain("hasToken(className, 'font-heading')")
+    expect(content).toContain("hasToken(className, 'font-extrabold')")
+    expect(content).toContain("hasToken(className, 'font-mono')")
   })
 
   it('loads a distinct heading family and returns both exact package specifiers', async () => {

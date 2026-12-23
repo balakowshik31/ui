@@ -171,10 +171,15 @@ describe("extra registry parity", () => {
     // never judged against current source (see scripts/lib/registry-channel.cjs).
     const registryChannel = require("./lib/registry-channel.cjs") as {
       registryRoot: () => string;
+      resolveChannel: () => string;
     };
+    const activeComponents =
+      registryChannel.resolveChannel() === "beta"
+        ? COMPONENTS
+        : COMPONENTS.filter((c) => c.name !== "motion");
     for (const engine of ENGINES) {
       for (const style of STYLES) {
-        for (const definition of COMPONENTS) {
+        for (const definition of activeComponents) {
           const expected = createRegistryItem(definition, engine, style);
           const diskPath = path.resolve(
             registryChannel.registryRoot(),

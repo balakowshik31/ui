@@ -53,7 +53,7 @@ Components land in `src/components/ui/` and import through the `@/` alias.
 
 - 📚 **Documentation:** https://lvcn.vercel.app/docs
 - 🧩 **Components & registry:** https://lvcn.vercel.app
-- ⭐ **Star us on GitHub:** https://github.com/lvcn/ui
+- ⭐ **Star us on GitHub:** https://github.com/IndeLabsUI/lvcn-ui
 
 Want a clean slate? Run `npm run reset-project` to move the starter code aside and begin from an
 empty `app` directory.

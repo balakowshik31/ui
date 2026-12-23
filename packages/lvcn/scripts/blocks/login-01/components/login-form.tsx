@@ -19,8 +19,7 @@ export function LoginForm() {
   const [password, setPassword] = React.useState('');
 
   function onSubmit() {
-    // TODO: wire up your auth flow, then navigate.
-    // router.replace('/');
+    // Connect your authentication handler here, then navigate (e.g. router.replace('/')).
   }
 
   return (

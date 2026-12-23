@@ -93,10 +93,21 @@ for (const name of componentNames) {
   for (const file of item.files || []) {
     if (!file.content || !file.path) continue;
     // Registry paths look like `components/ui/button.tsx` or `lib/utils.ts`.
-    const basename = path.basename(file.path);
-    const target = /^components\/ui\//.test(file.path)
-      ? path.join(uiDir, basename)
-      : path.join(hasSrc ? path.join(appRoot, "src") : appRoot, file.path);
+    const baseDir = /^components\/ui\//.test(file.path)
+      ? uiDir
+      : hasSrc
+        ? path.join(appRoot, "src")
+        : appRoot;
+    const relativeTarget = /^components\/ui\//.test(file.path)
+      ? file.path.replace(/^components\/ui\//, "")
+      : file.path;
+    const target = path.resolve(baseDir, relativeTarget);
+    const resolvedRoot = path.resolve(appRoot);
+    if (target !== resolvedRoot && !target.startsWith(resolvedRoot + path.sep)) {
+      console.warn(`  skip ${name} (unsafe path: ${file.path})`);
+      skipped += 1;
+      continue;
+    }
     // Only refresh files the app already has, so this never invents new layout.
     if (!fs.existsSync(target)) {
       skipped += 1;

@@ -54,8 +54,8 @@ describe("canonical parity resources", () => {
     expect(remixPreview).toContain("width={size}")
     expect(remixPreview).not.toContain('from "react-native-remix-icon"')
     for (const engine of ["nativewind", "uniwind"]) {
-      const huge = JSON.parse(read(`apps/v2/public/r/beta/icons/${engine}/hugeicons/semantic-icon.json`))
-      const remix = JSON.parse(read(`apps/v2/public/r/beta/icons/${engine}/remixicon/semantic-icon.json`))
+      const huge = JSON.parse(read(`apps/v3/public/r/beta/icons/${engine}/hugeicons/semantic-icon.json`))
+      const remix = JSON.parse(read(`apps/v3/public/r/beta/icons/${engine}/remixicon/semantic-icon.json`))
       expect(huge.dependencies).toEqual(["@hugeicons/react-native@1.0.16", "@hugeicons/core-free-icons@4.3.0", "react-native-svg"])
       expect(remix.dependencies).toEqual(["react-native-remix-icon@4.7.0", "react-native-svg"])
     }

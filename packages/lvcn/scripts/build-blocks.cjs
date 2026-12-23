@@ -104,8 +104,12 @@ function loadBlocks() {
     const manifestPath = path.join(BLOCKS_SRC, dir, 'block.json');
     if (!fs.existsSync(manifestPath)) continue;
     const manifest = fs.readJsonSync(manifestPath);
+    const blockDir = path.resolve(BLOCKS_SRC, dir);
     const files = (manifest.files || []).map((f) => {
-      const srcPath = path.join(BLOCKS_SRC, dir, f.src);
+      const srcPath = path.resolve(blockDir, f.src);
+      if (srcPath !== blockDir && !srcPath.startsWith(blockDir + path.sep)) {
+        throw new Error(`Block "${dir}" file escapes block directory: ${f.src}`);
+      }
       const content = normalizeContent(fs.readFileSync(srcPath, 'utf8'));
       // Page/file entries carry a `target` (a real route path, e.g.
       // "app/(auth)/sign-in.tsx"); component entries carry a `path` routed

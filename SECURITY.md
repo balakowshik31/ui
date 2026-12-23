@@ -1,13 +1,24 @@
 # Security Policy
 
-If you believe you have found a security vulnerability in **lvcn**, we encourage you to let us know right away.
+If you believe you have found a security vulnerability in **lvcn-ui**, please disclose it responsibly rather than opening a public issue.
 
-We will investigate all legitimate reports and do our best to quickly fix the problem.
+## Supported Versions
+
+| Version | Supported |
+| --- | --- |
+| `0.1.x` (latest) | Yes |
+| Older releases | No |
 
 ## Reporting a Vulnerability
 
-Our preference is that you make use of GitHub's private vulnerability reporting feature to disclose potential security vulnerabilities in our Open Source Software.
+Please use GitHub's private vulnerability reporting feature:
 
-To do this, please:
-1. Visit the **Security** tab of the repository.
-2. Click the **Report a vulnerability** button.
+1. Visit the [Security tab of IndeLabsUI/lvcn-ui](https://github.com/IndeLabsUI/lvcn-ui/security).
+2. Click **Report a vulnerability**.
+3. Include a clear description, reproduction steps, affected version, and potential impact.
+
+## Response Targets
+
+- **Initial acknowledgment**: within 5 business days.
+- **Triage & fix plan**: within 14 business days for confirmed issues.
+- **Public disclosure**: coordinated after a patched release is available.

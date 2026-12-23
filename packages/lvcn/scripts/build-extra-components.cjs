@@ -23,22 +23,21 @@ const fs = require("fs-extra");
 const path = require("path");
 const registryChannel = require("./lib/registry-channel.cjs");
 
-const WORKSPACE_ROOT = path.resolve(__dirname, "../../../../");
-// Canonical in-repo registry source (Phase 0) — was a non-existent sibling checkout.
+const WORKSPACE_ROOT = path.resolve(__dirname, "../../..");
 const REUSABLES_SRC = path.join(
   WORKSPACE_ROOT,
-  "lvcn/packages/lvcn/registry-src",
+  "packages/lvcn/registry-src",
 );
 const PREVIEW_SRC = path.join(
   WORKSPACE_ROOT,
-  "lvcn/apps/preview/src/components/ui",
+  "apps/preview/src/components/ui",
 );
 // Canonical in-repo source for style-agnostic files that are NOT part of the preview app
 // (e.g. the PLAIN primitives variant, which the preview never uses because the preview
 // always has motion installed).
 const REGISTRY_SRC = path.join(
   WORKSPACE_ROOT,
-  "lvcn/packages/lvcn/registry-src/shared",
+  "packages/lvcn/registry-src/shared",
 );
 const DEST_REGISTRY = path.join(registryChannel.registryRoot(), "styles");
 const SCHEMA = "https://lvcn.vercel.app/schema/registry-item.json";
@@ -255,13 +254,7 @@ function buildExtraComponents() {
   for (const engine of ENGINES) {
     for (const comp of componentsToBuild) {
       for (const style of STYLES) {
-        let item;
-        try {
-          item = createRegistryItem(comp, engine, style);
-        } catch (error) {
-          console.warn(`⚠  ${error.message}`);
-          break;
-        }
+        const item = createRegistryItem(comp, engine, style);
 
         const destDir = path.join(DEST_REGISTRY, engine, style);
         fs.ensureDirSync(destDir);

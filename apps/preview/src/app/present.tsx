@@ -175,11 +175,17 @@ function PresentPageContent() {
     <PreviewRenderer
       component={component}
       chrome={chrome}
-      onNavigate={(nextComponent) =>
-        router.push(
-          `/present?component=${encodeURIComponent(nextComponent)}&chrome=web`,
-        )
-      }
+      onNavigate={(nextComponent) => {
+        const nextParams = new URLSearchParams({ component: nextComponent, chrome: "web" });
+        if (typeof window !== "undefined") {
+          const current = new URLSearchParams(window.location.search);
+          const presetParam = current.get("preset");
+          const schemeParam = current.get("colorScheme");
+          if (presetParam) nextParams.set("preset", presetParam);
+          if (schemeParam) nextParams.set("colorScheme", schemeParam);
+        }
+        router.push(`/present?${nextParams.toString()}` as any);
+      }}
     />
   );
 }

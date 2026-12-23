@@ -59,7 +59,7 @@ Variables hold bare HSL triplets and the config wraps them in `hsl(var(--…))`.
 
 @layer base {
   :root {
-    --radius: 0.5rem;
+    --radius: 0.625rem;
     --background: 0 0% 100%;
     --foreground: 240 10% 4%;
     --primary: 240 6% 10%;
@@ -131,11 +131,11 @@ A preset bundles seven dimensions. `apply` writes them to `lvcn.json` and regene
 | ---------- | ---------- | ---------------------------------- |
 | `default`  | `0.5rem`   | Classic rounded system             |
 | `new-york` | `0.5rem`   | Compact, refined, shadcn-compatible |
-| `luma`     | `0.75rem`  | Soft rounded corners               |
-| `lyra`     | `0.125rem` | Nearly sharp, minimal              |
+| `luma`     | `0.625rem`  | Soft rounded corners               |
+| `lyra`     | `0rem` | Nearly sharp, minimal              |
 | `maia`     | `1rem`     | Large rounded corners              |
 | `mira`     | `1.5rem`   | Pill controls, rounded containers  |
-| `nova`     | `0.125rem` | Sharp corners, bold                |
+| `nova`     | `0.625rem` | Sharp corners, bold                |
 | `rhea`     | `1.5rem`   | Pill controls variant              |
 | `sera`     | `0`        | Zero radius, brutalist             |
 | `vega`     | `0.625rem` | Balanced medium radius             |
@@ -170,11 +170,11 @@ Installed from `@expo-google-fonts/<font>`: `inter`, `dm-sans`, `nunito-sans`, `
 
 | Value     | `--radius` |
 | --------- | ---------- |
-| `default` | `0.5rem`   |
+| `default` | `0.625rem`   |
 | `none`    | `0rem`     |
-| `small`   | `0.125rem` |
+| `small`   | `0.45rem` |
 | `medium`  | `0.625rem` |
-| `large`   | `0.75rem`  |
+| `large`   | `0.875rem`  |
 | `full`    | `1.5rem`   |
 
 ## Named Presets
@@ -203,7 +203,7 @@ npx lvcn-ui@latest present --json
 
 # Full apply: updates lvcn.json + CSS, installs the font, re-installs components in the new style.
 npx lvcn-ui@latest apply nova
-npx lvcn-ui@latest apply a2r6bw          # opaque preset code from the web builder
+npx lvcn-ui@latest apply b4rvdY0k5R          # opaque preset code from the web builder
 
 # Partial apply: only the named parts; does NOT re-install components; never changes style.
 npx lvcn-ui@latest apply nova --only theme

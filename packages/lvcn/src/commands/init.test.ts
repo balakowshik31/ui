@@ -34,7 +34,7 @@ describe("runInit", () => {
     // Set environment variable to use mock template dir
     process.env.LVCN_TEMPLATE_DIR = mockTemplateDir
     delete process.env.npm_config_user_agent
-    process.env.LVCN_REGISTRY_URL = path.resolve(__dirname, "../../../../apps/v2/public/r/beta")
+    process.env.LVCN_REGISTRY_URL = path.resolve(__dirname, "../../../../apps/v3/public/r/beta")
 
     // Write a dummy file and package.json to the template directory
     await writeFile(

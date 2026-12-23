@@ -1,11 +1,36 @@
 {
   "name": "lvcn-ui",
+  "description": "CLI and registry tool for Expo and React Native components styled with NativeWind and Uniwind.",
   "type": "module",
   "version": "0.1.0",
   "private": false,
   "license": "MIT",
+  "keywords": [
+    "expo",
+    "react-native",
+    "nativewind",
+    "uniwind",
+    "tailwindcss",
+    "ui",
+    "components",
+    "cli",
+    "lvcn"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/IndeLabsUI/lvcn-ui.git",
+    "directory": "packages/lvcn"
+  },
+  "homepage": "https://lvcn.vercel.app",
+  "bugs": {
+    "url": "https://github.com/IndeLabsUI/lvcn-ui/issues"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "files": [
-    "dist"
+    "dist",
+    "LICENSE"
   ],
   "publishConfig": {
     "access": "public"
@@ -24,9 +49,10 @@
     "test": "vitest run",
     "build": "tsup",
     "dev": "tsup --watch",
+    "check-types": "tsc --noEmit",
     "start": "node dist/index.js",
     "clean": "rimraf dist",
-    "prepack": "npm run build",
+    "prepack": "pnpm build",
     "design-system:generate": "node scripts/generate-design-system.cjs",
     "design-system:check": "node scripts/generate-design-system.cjs --check",
     "registry:build": "node scripts/generate-design-system.cjs && node scripts/build-registry.cjs",
@@ -57,6 +83,5 @@
     "picocolors": "^1.1.1",
     "prompts": "^2.4.2",
     "zod": "^3.24.1"
-  },
-  "module": "src/index.ts"
+  }
 }

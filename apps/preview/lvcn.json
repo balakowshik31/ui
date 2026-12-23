@@ -52,5 +52,8 @@
     "utils",
     "bottom-sheet"
   ],
-  "baseColor": "olive"
+  "baseColor": "olive",
+  "fontHeading": "inherit",
+  "menuAccent": "subtle",
+  "menuColor": "default"
 }

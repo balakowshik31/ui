@@ -2061,6 +2061,7 @@ export function fromBase62(value: string): number {
   for (const character of value) {
     const index = BASE62.indexOf(character)
     if (index === -1) return -1
+    if (result > Math.floor((Number.MAX_SAFE_INTEGER - index) / 62)) return -1
     result = result * 62 + index
   }
   return result
@@ -2081,13 +2082,14 @@ export function encodePreset(config: Partial<PresetConfig>): string {
 export function decodeWirePresetV1(code: string): WirePresetConfigV1 | null {
   if (!code || code.length < 2 || code.charAt(0) !== WIRE_VERSION_V1) return null
   const bits = fromBase62(code.slice(1))
-  if (bits < 0) return null
+  if (bits < 0 || !Number.isSafeInteger(bits)) return null
   const result: Record<string, string> = {}
   let offset = 0
   for (const field of PRESET_FIELDS_V1) {
     const index = Math.floor(bits / 2 ** offset) % 2 ** field.bits
     const values = field.values as readonly string[]
-    result[field.key] = index < values.length ? values[index]! : values[0]!
+    if (index >= values.length) return null
+    result[field.key] = values[index]!
     offset += field.bits
   }
   return result as WirePresetConfigV1
@@ -2095,13 +2097,14 @@ export function decodeWirePresetV1(code: string): WirePresetConfigV1 | null {
 export function decodeWirePresetV2(code: string): WirePresetConfigV2 | null {
   if (!code || code.length < 2 || code.charAt(0) !== WIRE_VERSION_V2) return null
   const bits = fromBase62(code.slice(1))
-  if (bits < 0) return null
+  if (bits < 0 || !Number.isSafeInteger(bits)) return null
   const result: Record<string, string> = {}
   let offset = 0
   for (const field of PRESET_FIELDS_V2) {
     const index = Math.floor(bits / 2 ** offset) % 2 ** field.bits
     const values = field.values as readonly string[]
-    result[field.key] = index < values.length ? values[index]! : values[0]!
+    if (index >= values.length) return null
+    result[field.key] = values[index]!
     offset += field.bits
   }
   return result as WirePresetConfigV2

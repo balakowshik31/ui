@@ -1,16 +1,21 @@
+import * as React from 'react';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { useColorScheme } from 'react-native';
 
 import '../global.css';
 
 export default function WebRootLayout() {
-  let colorScheme = useColorScheme();
-  if (typeof window !== 'undefined') {
+  const systemColorScheme = useColorScheme();
+  const [overrideScheme, setOverrideScheme] = React.useState<'light' | 'dark' | null>(null);
+
+  React.useEffect(() => {
     const requestedScheme = new URLSearchParams(window.location.search).get('colorScheme');
     if (requestedScheme === 'dark' || requestedScheme === 'light') {
-      colorScheme = requestedScheme;
+      setOverrideScheme(requestedScheme);
     }
-  }
+  }, []);
+
+  const colorScheme = overrideScheme ?? systemColorScheme;
 
   return (
     <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
