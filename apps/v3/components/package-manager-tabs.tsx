@@ -15,8 +15,12 @@ const MANAGERS = [
 
 const VALID_MANAGERS = new Set<string>(MANAGERS.map((m) => m.value))
 
+const pmListeners = new Set<() => void>()
+let memoryPM: string | null = null
+
 function getStoredPM(): string {
   if (typeof window === "undefined") return "npm"
+  if (memoryPM && VALID_MANAGERS.has(memoryPM)) return memoryPM
   try {
     const stored = localStorage.getItem(PM_KEY)
     return stored && VALID_MANAGERS.has(stored) ? stored : "npm"
@@ -25,34 +29,35 @@ function getStoredPM(): string {
   }
 }
 
+function subscribePM(callback: () => void) {
+  pmListeners.add(callback)
+  function onStorage(e: StorageEvent) {
+    if (e.key === PM_KEY) {
+      memoryPM = e.newValue && VALID_MANAGERS.has(e.newValue) ? e.newValue : null
+      callback()
+    }
+  }
+  window.addEventListener("storage", onStorage)
+  return () => {
+    pmListeners.delete(callback)
+    window.removeEventListener("storage", onStorage)
+  }
+}
+
 export function PackageManagerTabs({
   children,
 }: {
   children: React.ReactNode
 }) {
-  const [pm, setPM] = React.useState("npm")
-
-  React.useEffect(() => {
-    setPM(getStoredPM())
-  }, [])
+  const pm = React.useSyncExternalStore(subscribePM, getStoredPM, () => "npm")
 
   const handleChange = React.useCallback((value: string) => {
-    setPM(value)
+    if (!VALID_MANAGERS.has(value)) return
+    memoryPM = value
     try {
       localStorage.setItem(PM_KEY, value)
-      // Sync other tabs on the same page
-      window.dispatchEvent(new StorageEvent("storage", { key: PM_KEY, newValue: value }))
     } catch {}
-  }, [])
-
-  React.useEffect(() => {
-    function onStorage(e: StorageEvent) {
-      if (e.key === PM_KEY && e.newValue) {
-        setPM(e.newValue)
-      }
-    }
-    window.addEventListener("storage", onStorage)
-    return () => window.removeEventListener("storage", onStorage)
+    for (const listener of pmListeners) listener()
   }, [])
 
   return (

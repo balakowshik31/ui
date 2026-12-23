@@ -68,7 +68,7 @@ bunx --bun lvcn-ui@latest add ${name}
 \`\`\`
 
 </PMTabContent>
-</PackageManagerTabs>
+</PackageManagerTabs>`
 }
 
 /** shadcn-style "Manual" install: dependencies + copy-paste source. */

@@ -7,13 +7,15 @@ import { useTheme } from "next-themes"
 import { META_THEME_COLORS } from "@/lib/config"
 import { Button } from "@/components/ui/button"
 
+const emptySubscribe = () => () => {}
+
 export function ModeSwitcher() {
   const { setTheme, resolvedTheme } = useTheme()
-  const [mounted, setMounted] = React.useState(false)
-
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
+  const mounted = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  )
 
   React.useEffect(() => {
     if (!mounted) return
