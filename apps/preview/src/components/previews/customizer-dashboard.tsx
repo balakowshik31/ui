@@ -66,7 +66,10 @@ function Button({ className, variant = 'default', size = 'default', children, ..
         )}
         {...props}
       >
-        <SemanticIcon name={variant === 'outline' ? 'arrow-right' : 'check'} />
+        <SemanticIcon
+          name={variant === 'outline' ? 'arrow-right' : 'check'}
+          className={variant === 'outline' ? 'text-foreground' : 'text-primary-foreground'}
+        />
         {children}
       </Pressable>
     </TextClassContext.Provider>
@@ -278,7 +281,6 @@ function Switch({
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
 }) {
-  const { recipe } = usePreviewDesignSystem();
   return (
     <Pressable
       role="switch"
@@ -286,9 +288,8 @@ function Switch({
       hitSlop={12}
       onPress={() => onCheckedChange(!checked)}
       className={cn(
-        'h-5 w-9 rounded-full p-0.5 transition-colors duration-300 ease-out',
-        checked ? 'bg-primary' : 'bg-muted/80',
-        recipe.components.checkbox
+        'h-5 w-9 shrink-0 flex-row items-center rounded-full p-0.5 transition-colors duration-300 ease-out',
+        checked ? 'bg-primary' : 'bg-muted/80'
       )}
     >
       <View

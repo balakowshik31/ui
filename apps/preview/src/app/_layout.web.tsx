@@ -9,6 +9,9 @@ export default function WebRootLayout() {
   const [overrideScheme, setOverrideScheme] = React.useState<'light' | 'dark' | null>(null);
 
   React.useEffect(() => {
+    if (!document.title) {
+      document.title = 'lvcn Preview';
+    }
     const requestedScheme = new URLSearchParams(window.location.search).get('colorScheme');
     if (requestedScheme === 'dark' || requestedScheme === 'light') {
       setOverrideScheme(requestedScheme);
