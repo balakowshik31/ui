@@ -1,0 +1,24 @@
+{
+  "name": "expo-ui-host",
+  "type": "registry:lib",
+  "base": "expo-ui",
+  "minExpoSdk": 56,
+  "recommendedExpoUi": "~58.2.1",
+  "platforms": [
+    "ios",
+    "android",
+    "web"
+  ],
+  "dependencies": [
+    "@expo/ui"
+  ],
+  "registryDependencies": [],
+  "files": [
+    {
+      "path": "lib/expo-ui-host.tsx",
+      "target": "lib/expo-ui-host.tsx",
+      "type": "registry:lib",
+      "content": "import * as React from 'react';\nimport { useColorScheme } from 'react-native';\nimport { Host } from '@expo/ui';\n\nexport type LvcnExpoHostProps = React.ComponentProps<typeof Host>;\n\n/**\n * Universal @expo/ui Host wrapper that follows the active color scheme by default\n * and forwards `seedColor` so SwiftUI tint, Android Material 3 tonal colors, and\n * web CSS variables stay aligned with your lvcn theme.\n */\nexport function LvcnExpoHost({\n  colorScheme,\n  matchContents = true,\n  ...props\n}: LvcnExpoHostProps) {\n  const systemScheme = useColorScheme();\n  const resolvedScheme =\n    colorScheme ?? (systemScheme === 'dark' ? 'dark' : 'light');\n\n  return (\n    <Host\n      colorScheme={resolvedScheme}\n      matchContents={matchContents}\n      {...props}\n    />\n  );\n}\n"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "lvcn - React Native & Expo UI Library",
+  "short_name": "lvcn",
+  "description": "Beautifully designed React Native components you can copy, customize, and build on.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "400x400",
+      "type": "image/png"
+    }
+  ]
+}

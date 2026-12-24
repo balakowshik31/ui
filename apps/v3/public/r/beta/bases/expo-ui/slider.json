@@ -1,0 +1,26 @@
+{
+  "name": "slider",
+  "type": "registry:ui",
+  "base": "expo-ui",
+  "minExpoSdk": 56,
+  "recommendedExpoUi": "~58.2.1",
+  "platforms": [
+    "ios",
+    "android",
+    "web"
+  ],
+  "dependencies": [
+    "@expo/ui"
+  ],
+  "registryDependencies": [
+    "expo-ui-host"
+  ],
+  "files": [
+    {
+      "path": "components/ui/slider.tsx",
+      "target": "components/ui/slider.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from 'react';\nimport { Slider as ExpoSlider } from '@expo/ui';\nimport { LvcnExpoHost, type LvcnExpoHostProps } from '@/lib/expo-ui-host';\n\nexport type SliderProps = React.ComponentProps<typeof ExpoSlider> & {\n  hostProps?: Omit<LvcnExpoHostProps, 'children'>;\n};\n\n/**\n * Native @expo/ui Slider (SwiftUI on iOS, Jetpack Compose on Android, JS on web).\n * Requires Expo SDK 56+.\n */\nexport function Slider({ hostProps, ...props }: SliderProps) {\n  return (\n    <LvcnExpoHost matchContents={false} {...hostProps}>\n      <ExpoSlider {...props} />\n    </LvcnExpoHost>\n  );\n}\n"
+    }
+  ]
+}

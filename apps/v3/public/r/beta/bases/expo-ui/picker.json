@@ -1,0 +1,26 @@
+{
+  "name": "picker",
+  "type": "registry:ui",
+  "base": "expo-ui",
+  "minExpoSdk": 56,
+  "recommendedExpoUi": "~58.2.1",
+  "platforms": [
+    "ios",
+    "android",
+    "web"
+  ],
+  "dependencies": [
+    "@expo/ui"
+  ],
+  "registryDependencies": [
+    "expo-ui-host"
+  ],
+  "files": [
+    {
+      "path": "components/ui/picker.tsx",
+      "target": "components/ui/picker.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from 'react';\nimport { Picker as ExpoPicker } from '@expo/ui';\nimport { LvcnExpoHost, type LvcnExpoHostProps } from '@/lib/expo-ui-host';\n\nexport type PickerProps = React.ComponentProps<typeof ExpoPicker> & {\n  hostProps?: Omit<LvcnExpoHostProps, 'children'>;\n};\n\n/**\n * Native @expo/ui Picker (SwiftUI on iOS, Jetpack Compose on Android, JS on web).\n * Requires Expo SDK 56+.\n */\nexport function Picker({ hostProps, ...props }: PickerProps) {\n  return (\n    <LvcnExpoHost {...hostProps}>\n      <ExpoPicker {...props} />\n    </LvcnExpoHost>\n  );\n}\n"
+    }
+  ]
+}

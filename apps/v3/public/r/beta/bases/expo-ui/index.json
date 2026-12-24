@@ -1,0 +1,58 @@
+{
+  "base": "expo-ui",
+  "channel": "beta",
+  "minExpoSdk": 56,
+  "recommendedExpoUi": "~58.2.1",
+  "items": [
+    {
+      "name": "expo-ui-host",
+      "type": "registry:lib",
+      "minExpoSdk": 56
+    },
+    {
+      "name": "bottom-sheet",
+      "type": "registry:ui",
+      "minExpoSdk": 56
+    },
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "minExpoSdk": 56
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "minExpoSdk": 56
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "minExpoSdk": 56
+    },
+    {
+      "name": "list",
+      "type": "registry:ui",
+      "minExpoSdk": 56
+    },
+    {
+      "name": "picker",
+      "type": "registry:ui",
+      "minExpoSdk": 56
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "minExpoSdk": 56
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "minExpoSdk": 56
+    },
+    {
+      "name": "text-input",
+      "type": "registry:ui",
+      "minExpoSdk": 56
+    }
+  ]
+}

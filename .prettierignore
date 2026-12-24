@@ -1,0 +1,14 @@
+node_modules
+.next
+.source
+.turbo
+.expo
+dist
+build
+out
+coverage
+pnpm-lock.yaml
+apps/*/public/r
+packages/templates
+tests/apps
+skills

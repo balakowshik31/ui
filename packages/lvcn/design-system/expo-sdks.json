@@ -1,0 +1,35 @@
+{
+  "manifestVersion": "1.0.0",
+  "default": "58",
+  "supported": {
+    "58": {
+      "status": "current",
+      "label": "Expo SDK 58 (latest)",
+      "reactNative": "0.88.0",
+      "react": "19.3.0",
+      "engines": ["nativewind", "uniwind"],
+      "expoUi": true,
+      "minExpoUi": "58.2.1",
+      "notes": "Current Expo Go SDK, iOS 27 / SceneDelegate, Android compileSdkVersion 37."
+    },
+    "57": {
+      "status": "previous",
+      "label": "Expo SDK 57",
+      "reactNative": "0.86.0",
+      "react": "19.2.3",
+      "engines": ["nativewind", "uniwind"],
+      "expoUi": true,
+      "minExpoUi": "57.0.4",
+      "notes": "Previous release; supports @expo/ui."
+    },
+    "54": {
+      "status": "legacy",
+      "label": "Expo SDK 54 (legacy)",
+      "reactNative": "0.81.5",
+      "react": "19.1.0",
+      "engines": ["nativewind", "uniwind"],
+      "expoUi": false,
+      "notes": "Legacy Architecture compatibility; EOL upstream — prefer SDK 58."
+    }
+  }
+}
