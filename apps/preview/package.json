@@ -115,7 +115,7 @@
     "dev": "expo start --web",
     "build": "expo export -p web",
     "check-types": "tsc --noEmit",
-    "test": "node --test src/lib/__tests__/*.test.mjs && pnpm run test:motion",
+    "test": "node --experimental-strip-types --test src/lib/__tests__/*.test.mjs && pnpm run test:motion",
     "test:motion": "node --import ./tests/motion/harness/register.mjs --test tests/motion/*.test.mjs",
     "android": "expo start --android",
     "ios": "expo start --ios",

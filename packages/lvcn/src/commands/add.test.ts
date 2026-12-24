@@ -349,7 +349,8 @@ export default function Layout() {
     await runAdd({ components: ["semantic-icon"], cwd: tempCwd, yes: true, overwrite: true })
 
     const adapter = await readFile(path.join(tempCwd, "components/ui/semantic-icon.tsx"), "utf8")
-    expect(adapter).toContain('from "phosphor-react-native"')
+    expect(adapter).toContain('from "phosphor-react-native/src/icons/')
+    expect(adapter).not.toContain('from "phosphor-react-native"')
     expect(adapter).not.toContain('from "lucide-react-native"')
     expect(execa).toHaveBeenCalledWith(
       expect.any(String),

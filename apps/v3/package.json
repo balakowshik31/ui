@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check-types": "tsc --noEmit",
-    "test": "node --test lib/__tests__/*.test.mjs app/create/__tests__/*.test.mjs",
+    "test": "node --experimental-strip-types --test lib/__tests__/*.test.mjs app/create/__tests__/*.test.mjs",
     "postinstall": "fumadocs-mdx",
     "docs:components": "node scripts/generate-component-docs.mjs"
   },

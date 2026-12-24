@@ -750,7 +750,16 @@ export const expoIconAdapter: IconAdapter = ({
               JSON.stringify(importPkg + "/" + glyph),
           )
           .join("\n")
-      : `import {
+      : library === "phosphor"
+        ? glyphs
+            .map(
+              (glyph) =>
+                `import { ${glyph} as Glyph${glyph} } from ${JSON.stringify(
+                  `${importPkg}/src/icons/${glyph}`,
+                )}`,
+            )
+            .join("\n")
+        : `import {
   ${glyphs.map((glyph) => `${glyph} as Glyph${glyph}`).join(",\n  ")},
 } from ${JSON.stringify(importPkg)}`;
   const map = Object.fromEntries(
@@ -968,7 +977,16 @@ ${exports}
               JSON.stringify(importPkg + "/" + glyph),
           )
           .join("\n")
-      : `import {
+      : library === "phosphor"
+        ? glyphs
+            .map(
+              (glyph) =>
+                `import { ${glyph} as Glyph${glyph} } from ${JSON.stringify(
+                  `${importPkg}/src/icons/${glyph}`,
+                )}`,
+            )
+            .join("\n")
+        : `import {
   ${glyphs.map((glyph) => `${glyph} as Glyph${glyph}`).join(",\n  ")},
 } from ${JSON.stringify(importPkg)}`;
   let renderer = `<Glyph ref={ref} size={size} color={color} className={className} strokeWidth={strokeWidth} ${accessibility} {...props} />`;
