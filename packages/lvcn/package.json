@@ -18,7 +18,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/IndeLabsUI/lvcn-ui.git",
+    "url": "https://github.com/balakowshik31/ui.git",
     "directory": "packages/lvcn"
   },
   "homepage": "https://lvcn.vercel.app",
@@ -48,7 +48,7 @@
     "dev": "tsup --watch",
     "check-types": "tsc --noEmit",
     "start": "node dist/index.js",
-    "clean": "rimraf dist",
+    "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\"",
     "prepack": "pnpm build",
     "design-system:generate": "node scripts/generate-design-system.cjs",
     "design-system:check": "node scripts/generate-design-system.cjs --check",
@@ -65,13 +65,10 @@
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^22",
     "@types/prompts": "^2.4.9",
-    "rimraf": "^6.0.1",
     "tailwind-merge": "^3.6.0",
     "tsup": "^8.5.0",
+    "typescript": "^5",
     "vitest": "^3.0.0"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
   },
   "dependencies": {
     "commander": "^15.0.0",

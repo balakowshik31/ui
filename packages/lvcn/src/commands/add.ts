@@ -286,69 +286,82 @@ export async function runAdd(options: z.infer<typeof addOptionsSchema>) {
     )
   }
 
-  const queue = [...componentsToAdd]
+  const requestedComponents = new Set(componentsToAdd)
+  const expoUiItems = base === "expo-ui" ? await fetchExpoUiIndex() : undefined
+  let wave = Array.from(new Set(componentsToAdd))
   const resolvedComponents = new Set<string>()
+  const resolvedItems = new Map<string, any>()
   const npmDependencies = new Set<string>()
   const filesToWrite: any[] = []
   const itemCache = new Map<string, any>()
 
-  while (queue.length > 0) {
-    const componentName = queue.shift()!
-    if (resolvedComponents.has(componentName)) {
-      continue
+  while (wave.length > 0) {
+    const batch = wave.filter((name) => !resolvedComponents.has(name))
+    if (batch.length === 0) break
+
+    for (const componentName of batch) {
+      console.log(pc.blue(`Resolving ${pc.cyan(componentName)}...`))
     }
 
-    console.log(pc.blue(`Resolving ${pc.cyan(componentName)}...`))
-
-    // Fetch registry item (cached per run to avoid duplicate HTTP requests)
-    let registryItem: any
-    try {
-      registryItem = await fetchRegistryItem(
-        componentName,
-        style,
-        styleEngine,
-        iconLibrary,
-        itemCache,
-        base
-      )
-    } catch (error: any) {
-      throw new Error(
-        `Component '${componentName}' not found in registry under style '${style}' and engine '${styleEngine}': ${error.message}`
-      )
-    }
-
-    if (
-      typeof registryItem.minExpoSdk === "number" &&
-      projectExpoMajor !== undefined &&
-      projectExpoMajor < registryItem.minExpoSdk
-    ) {
-      throw new Error(
-        `Component '${componentName}' (${registryItem.base || base}) requires Expo SDK ${registryItem.minExpoSdk}+ (detected Expo SDK ${projectExpoMajor}).`
-      )
-    }
-
-    resolvedComponents.add(componentName)
-
-    // Collect npm dependencies
-    if (registryItem.dependencies) {
-      registryItem.dependencies.forEach((dep: string) =>
-        npmDependencies.add(assertSafeDependencySpec(dep))
-      )
-    }
-
-    // Collect registry dependencies
-    if (registryItem.registryDependencies) {
-      registryItem.registryDependencies.forEach((dep: string) => {
-        if (!resolvedComponents.has(dep)) {
-          queue.push(dep)
+    const fetched = await Promise.all(
+      batch.map(async (componentName) => {
+        try {
+          const registryItem = await fetchRegistryItem(
+            componentName,
+            style,
+            styleEngine,
+            iconLibrary,
+            itemCache,
+            base,
+            expoUiItems,
+            !requestedComponents.has(componentName)
+          )
+          return { componentName, registryItem }
+        } catch (error: any) {
+          throw new Error(
+            `Component '${componentName}' not found in registry under style '${style}' and engine '${styleEngine}': ${error.message}`
+          )
         }
       })
-    }
+    )
 
-    // Collect files
-    if (registryItem.files) {
-      filesToWrite.push(...registryItem.files)
+    const nextWave = new Set<string>()
+    for (const { componentName, registryItem } of fetched) {
+      if (
+        typeof registryItem.minExpoSdk === "number" &&
+        projectExpoMajor !== undefined &&
+        projectExpoMajor < registryItem.minExpoSdk
+      ) {
+        throw new Error(
+          `Component '${componentName}' (${registryItem.base || base}) requires Expo SDK ${registryItem.minExpoSdk}+ (detected Expo SDK ${projectExpoMajor}).`
+        )
+      }
+
+      resolvedComponents.add(componentName)
+      resolvedItems.set(componentName, registryItem)
+
+      // Collect npm dependencies
+      if (registryItem.dependencies) {
+        registryItem.dependencies.forEach((dep: string) =>
+          npmDependencies.add(assertSafeDependencySpec(dep))
+        )
+      }
+
+      // Collect next wave of registry dependencies
+      if (registryItem.registryDependencies) {
+        registryItem.registryDependencies.forEach((dep: string) => {
+          if (!resolvedComponents.has(dep)) {
+            nextWave.add(dep)
+          }
+        })
+      }
+
+      // Collect files
+      if (registryItem.files) {
+        filesToWrite.push(...registryItem.files)
+      }
     }
+    wave = Array.from(nextWave)
   }
 
   const needsFontResource = filesToWrite.some((file) =>
@@ -481,35 +494,57 @@ export async function runAdd(options: z.infer<typeof addOptionsSchema>) {
     console.log(pc.green(`✔ Created ${pc.cyan(path.relative(cwd, targetPath))}`))
   }
 
-  // Detect and resolve overlapping block installations
+  // Detect and resolve overlapping block installations (only when adding blocks).
   const existingInstalled = new Set<string>(lvcnConfig.components || [])
   const replacedBlocks = new Set<string>()
+  const newBlockItems = Array.from(resolvedComponents)
+    .map((name) => ({ name, item: resolvedItems.get(name) }))
+    .filter(({ item }) => item?.type === "registry:block")
 
-  for (const newComp of resolvedComponents) {
-    for (const oldComp of Array.from(existingInstalled)) {
-      if (oldComp === newComp) continue
+  if (newBlockItems.length > 0 && existingInstalled.size > 0) {
+    const newBlockTargets = newBlockItems.map(({ name, item }) => ({
+      name,
+      targets: (item.files || []).map((f: any) =>
+        f.target ? resolveTargetPath(cwd, f.target) : f.path
+      ) as string[],
+    }))
 
-      try {
-        const oldItem = await fetchRegistryItem(oldComp, style, styleEngine, iconLibrary)
-        const newItem = await fetchRegistryItem(newComp, style, styleEngine, iconLibrary)
-
-        if (oldItem?.type === "registry:block" && newItem?.type === "registry:block") {
-          const oldTargets = new Set(
-            (oldItem.files || []).map((f: any) =>
-              f.target ? resolveTargetPath(cwd, f.target) : f.path
+    const oldBlockEntries = await Promise.all(
+      Array.from(existingInstalled)
+        .filter((oldComp) => !resolvedComponents.has(oldComp))
+        .map(async (oldComp) => {
+          try {
+            const oldItem = await fetchRegistryItem(
+              oldComp,
+              style,
+              styleEngine,
+              iconLibrary,
+              itemCache,
+              base,
+              expoUiItems,
+              true
             )
-          )
-          const newTargets = (newItem.files || []).map((f: any) =>
-            f.target ? resolveTargetPath(cwd, f.target) : f.path
-          )
-
-          const hasOverlap = newTargets.some((targetPath: string) => oldTargets.has(targetPath))
-          if (hasOverlap) {
-            replacedBlocks.add(oldComp)
+            if (oldItem?.type !== "registry:block") return null
+            const targets = new Set<string>(
+              (oldItem.files || []).map((f: any) =>
+                f.target ? resolveTargetPath(cwd, f.target) : f.path
+              )
+            )
+            return { oldComp, targets }
+          } catch {
+            // Ignore resolution errors for legacy entries
+            return null
           }
-        }
-      } catch {
-        // Ignore resolution errors for legacy entries
+        })
+    )
+
+    for (const entry of oldBlockEntries) {
+      if (!entry) continue
+      const hasOverlap = newBlockTargets.some(({ targets }) =>
+        targets.some((targetPath) => entry.targets.has(targetPath))
+      )
+      if (hasOverlap) {
+        replacedBlocks.add(entry.oldComp)
       }
     }
   }
@@ -746,13 +781,75 @@ function assertAllowedRegistryUrl(rawUrl: string): URL {
   return parsed
 }
 
+async function fetchExpoUiIndex(): Promise<Set<string> | undefined> {
+  const registryUrl = getRegistryUrl().replace(/\/+$/, "")
+  const indexRel = "bases/expo-ui/index.json"
+
+  if (registryUrl.startsWith("file://") || !registryUrl.startsWith("http")) {
+    const cleanPath = registryUrl.startsWith("file://")
+      ? fileURLToPath(registryUrl)
+      : registryUrl
+    const searchRoots = [path.resolve(cleanPath)]
+    if (path.basename(cleanPath) !== "beta") {
+      searchRoots.unshift(path.resolve(cleanPath, "beta"))
+    }
+    for (const root of searchRoots) {
+      const indexPath = assertWithinRoot(root, path.resolve(root, indexRel), indexRel)
+      if (!fs.existsSync(indexPath)) continue
+      try {
+        const data = await fs.readJson(indexPath)
+        if (Array.isArray(data?.items)) {
+          return new Set(
+            data.items
+              .map((item: any) => item?.name)
+              .filter((itemName: unknown): itemName is string => typeof itemName === "string")
+          )
+        }
+      } catch {
+        return undefined
+      }
+    }
+    return undefined
+  }
+
+  assertAllowedRegistryUrl(registryUrl)
+  const urls = registryUrl.endsWith("/beta")
+    ? [`${registryUrl}/${indexRel}`]
+    : [`${registryUrl}/beta/${indexRel}`, `${registryUrl}/${indexRel}`]
+
+  for (const url of urls) {
+    try {
+      assertAllowedRegistryUrl(url)
+      const response = await fetch(url, { signal: AbortSignal.timeout(15000) })
+      if (!response.ok) continue
+      const contentLength = Number(response.headers.get("content-length") || "0")
+      if (contentLength > MAX_REGISTRY_RESPONSE_BYTES) return undefined
+      const rawText = await response.text()
+      if (Buffer.byteLength(rawText, "utf8") > MAX_REGISTRY_RESPONSE_BYTES) return undefined
+      const data = JSON.parse(rawText)
+      if (Array.isArray(data?.items)) {
+        return new Set(
+          data.items
+            .map((item: any) => item?.name)
+            .filter((itemName: unknown): itemName is string => typeof itemName === "string")
+        )
+      }
+    } catch {
+      continue
+    }
+  }
+  return undefined
+}
+
 async function fetchRegistryItem(
   name: string,
   style: string,
   styleEngine: string,
   iconLibrary?: string,
   cache?: Map<string, any>,
-  base: ComponentBase = "rn-primitives"
+  base: ComponentBase = "rn-primitives",
+  expoUiItems?: Set<string>,
+  quietFallback = false
 ): Promise<any> {
   if (!SAFE_REGISTRY_NAME.test(name)) {
     throw new Error(`Invalid registry item name: "${name}"`)
@@ -764,10 +861,11 @@ async function fetchRegistryItem(
   }
 
   const registryUrl = getRegistryUrl().replace(/\/+$/, "")
-  const baseCandidates =
-    base === "expo-ui" && name !== "semantic-icon"
-      ? [`bases/expo-ui/${name}.json`]
-      : []
+  const shouldTryExpoUi =
+    base === "expo-ui" &&
+    name !== "semantic-icon" &&
+    (expoUiItems === undefined || expoUiItems.has(name))
+  const baseCandidates = shouldTryExpoUi ? [`bases/expo-ui/${name}.json`] : []
   const candidates =
     name === "semantic-icon"
       ? [
@@ -786,13 +884,26 @@ async function fetchRegistryItem(
         ]
   const allCandidates = [...baseCandidates, ...candidates]
 
+  const maybeLogFallback = (candidate: string) => {
+    if (
+      !quietFallback &&
+      base === "expo-ui" &&
+      name !== "semantic-icon" &&
+      !candidate.startsWith("bases/")
+    ) {
+      console.log(
+        pc.dim(`ℹ "${name}" has no @expo/ui native variant yet — falling back to rn-primitives.`)
+      )
+    }
+  }
+
   if (registryUrl.startsWith("file://") || !registryUrl.startsWith("http")) {
     const cleanPath = registryUrl.startsWith("file://")
       ? fileURLToPath(registryUrl)
       : registryUrl
     const searchRoots = [path.resolve(cleanPath)]
     if (
-      (BETA_COMPONENTS.has(name) || base === "expo-ui") &&
+      (BETA_COMPONENTS.has(name) || shouldTryExpoUi) &&
       path.basename(cleanPath) !== "beta"
     ) {
       searchRoots.unshift(path.resolve(cleanPath, "beta"))
@@ -802,11 +913,7 @@ async function fetchRegistryItem(
         const itemPath = assertWithinRoot(root, path.resolve(root, candidate), candidate)
         if (fs.existsSync(itemPath)) {
           const parsed = registryItemSchema.parse(await fs.readJson(itemPath))
-          if (base === "expo-ui" && baseCandidates.length > 0 && !candidate.startsWith("bases/")) {
-            console.log(
-              pc.dim(`ℹ "${name}" has no @expo/ui native variant yet — falling back to rn-primitives.`)
-            )
-          }
+          maybeLogFallback(candidate)
           cache?.set(cacheKey, parsed)
           return parsed
         }
@@ -818,12 +925,15 @@ async function fetchRegistryItem(
   assertAllowedRegistryUrl(registryUrl)
   let lastStatus = "not found"
   const urlsToTry: Array<{ url: string; candidate: string }> = []
-  if ((BETA_COMPONENTS.has(name) || base === "expo-ui") && !registryUrl.endsWith("/beta")) {
+  if ((BETA_COMPONENTS.has(name) || shouldTryExpoUi) && !registryUrl.endsWith("/beta")) {
     for (const candidate of allCandidates) {
       urlsToTry.push({ url: `${registryUrl}/beta/${candidate}`, candidate })
     }
   }
   for (const candidate of allCandidates) {
+    if (candidate.startsWith("bases/expo-ui/") && !registryUrl.endsWith("/beta")) {
+      continue
+    }
     urlsToTry.push({ url: `${registryUrl}/${candidate}`, candidate })
   }
 
@@ -840,11 +950,7 @@ async function fetchRegistryItem(
         throw new Error(`Registry response exceeds ${MAX_REGISTRY_RESPONSE_BYTES} bytes: ${url}`)
       }
       const parsed = registryItemSchema.parse(JSON.parse(rawText))
-      if (base === "expo-ui" && baseCandidates.length > 0 && !candidate.startsWith("bases/")) {
-        console.log(
-          pc.dim(`ℹ "${name}" has no @expo/ui native variant yet — falling back to rn-primitives.`)
-        )
-      }
+      maybeLogFallback(candidate)
       cache?.set(cacheKey, parsed)
       return parsed
     }

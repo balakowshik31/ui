@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "packages/lvcn/**"
+      - "!packages/lvcn/**/*.md"
+      - "!packages/lvcn/**/*.test.ts"
       - ".github/workflows/publish-cli.yml"
     tags:
       - "lvcn-ui@*"
@@ -36,20 +38,6 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 9.0.0
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-          cache: pnpm
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
       - name: Determine version, dist-tag, and publish state
         id: meta
         env:
@@ -80,6 +68,23 @@ jobs:
           echo "dist_tag=${DIST_TAG}" >> "$GITHUB_OUTPUT"
           echo "already_published=${PUBLISHED}" >> "$GITHUB_OUTPUT"
 
+      - name: Setup pnpm
+        if: steps.meta.outputs.already_published == 'false'
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - name: Setup Node.js
+        if: steps.meta.outputs.already_published == 'false'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        if: steps.meta.outputs.already_published == 'false'
+        run: pnpm install --frozen-lockfile
+
       - name: Build, typecheck, test, and validate registry
         if: steps.meta.outputs.already_published == 'false'
         run: |
@@ -99,8 +104,8 @@ jobs:
           if [ -n "$NPM_TOKEN" ]; then
             echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "${RUNNER_TEMP}/.npmrc"
             export NPM_CONFIG_USERCONFIG="${RUNNER_TEMP}/.npmrc"
-            npm publish --tag "$DIST_TAG" --access public --provenance
+            npm publish --tag "$DIST_TAG" --access public --provenance --ignore-scripts
             rm -f "${RUNNER_TEMP}/.npmrc"
           else
-            npm publish --tag "$DIST_TAG" --access public --provenance
+            npm publish --tag "$DIST_TAG" --access public --provenance --ignore-scripts
           fi
