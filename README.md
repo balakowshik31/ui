@@ -10,7 +10,8 @@ Inspired by `shadcn/ui`, `lvcn-ui` copies component source directly into your co
 
 - **Expo & React Native First**: Tailwind CSS component library optimized for mobile touch interactions, portals, and cross-platform consistency across iOS, Android, and Web.
 - **Full Source Ownership**: Components are written directly into your repository with no black-box runtime lock-in.
-- **Dual Style Engines**: Built-in support for **NativeWind** and **Uniwind** across Expo SDK `54` and `57` templates.
+- **Dual Style Engines & Expo SDKs**: Built-in support for **NativeWind** and **Uniwind** across Expo SDK `58` (default), `57`, and legacy `54` templates.
+- **Optional `@expo/ui` Base (beta)**: Native SwiftUI (iOS) / Jetpack Compose (Android) universal wrappers (`--base expo-ui`, Expo SDK `56+`) with automatic fallback to `rn-primitives`.
 - **Design Presets & Themes**: 8 active styles (`nova`, `vega`, `maia`, `lyra`, `mira`, `luma`, `sera`, `rhea`), 26 color themes, 28 Google Fonts, 7 icon libraries, and 10 ready-to-use blocks.
 - **Built-in CLI**: Initialize projects, add components/blocks, inspect or apply shareable preset codes, and manage design tokens.
 
@@ -21,14 +22,17 @@ Inspired by `shadcn/ui`, `lvcn-ui` copies component source directly into your co
 ### 1. Initialization
 
 ```sh
-# Using npx
-npx lvcn-ui init
+# Using npx (beta channel, defaults to Expo SDK 58)
+npx lvcn-ui@beta init
 
 # Using pnpm
-pnpm dlx lvcn-ui init
+pnpm dlx lvcn-ui@beta init
 
 # Using bun
-bunx --bun lvcn-ui init
+bunx --bun lvcn-ui@beta init
+
+# Opt into Expo SDK 58 + Uniwind + @expo/ui beta base
+npx lvcn-ui@beta init --engine uniwind --expo-version 58 --base expo-ui
 ```
 
 This creates a `lvcn.json` configuration file and bootstraps project folders, theme tokens, font loading, and styling configs.
@@ -37,20 +41,23 @@ This creates a `lvcn.json` configuration file and bootstraps project folders, th
 
 ```sh
 # Add a single component
-npx lvcn-ui add button
+npx lvcn-ui@beta add button
 
 # Add multiple components
-npx lvcn-ui add input select checkbox
+npx lvcn-ui@beta add input select checkbox
+
+# Use native @expo/ui controls on Expo SDK 56+ (falls back to rn-primitives when unavailable)
+npx lvcn-ui@beta add switch slider picker --base expo-ui
 ```
 
 ### 3. Presets & Themes
 
 ```sh
 # Inspect the current project preset code (read-only)
-npx lvcn-ui preset
+npx lvcn-ui@beta preset
 
 # Apply a shareable preset code or named preset
-npx lvcn-ui apply <code-or-name>
+npx lvcn-ui@beta apply <code-or-name>
 ```
 
 ---
@@ -59,10 +66,10 @@ npx lvcn-ui apply <code-or-name>
 
 Managed with **pnpm workspaces** and **Turborepo**:
 
-- **[apps/v3](apps/v3)**: Next.js 16 + Fumadocs documentation site and static registry host (`apps/v3/public/r`).
+- **[apps/v3](apps/v3)**: Next.js 16 + Fumadocs documentation site and static registry host (`apps/v3/public/r` and `apps/v3/public/r/beta`).
 - **[apps/preview](apps/preview)**: Expo Web app (`@lvcn/preview`) powering live component, block, and customizer previews.
-- **[packages/lvcn](packages/lvcn)**: The `lvcn-ui` CLI (`lvcn` and `lvcn-ui` bins), preset codec, design-system catalog, canonical `registry-src`, and build/validation scripts.
-- **[packages/templates](packages/templates)**: Base Expo starter templates for `nativewind` and `uniwind` (SDK `54` and `57`).
+- **[packages/lvcn](packages/lvcn)**: The `lvcn-ui` CLI (`lvcn` and `lvcn-ui` bins, currently `0.2.0-beta.0`), preset codec, design-system catalog (`expo-sdks.json`), canonical `registry-src` (including `bases/expo-ui`), and build/validation scripts.
+- **[packages/templates](packages/templates)**: Base Expo starter templates for `nativewind` and `uniwind` (SDK `54`, `57`, and `58`).
 - **[skills/lvcn](skills/lvcn)**: Agent skill documentation and rules aligned with the `lvcn-ui` v3 CLI and registry.
 - **[tests/apps](tests/apps)**: Standalone Expo fixture apps for manual/regression verification (outside the default workspace install).
 

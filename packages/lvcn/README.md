@@ -1,72 +1,104 @@
-# lvcn
+# lvcn-ui
 
-> ⚠️ **Beta.** The CLI is under active development. APIs and components may change.
+> ⚠️ **Beta (`0.2.0-beta.0`).** The `@beta` channel is under active development. APIs and components may change.
 
-`lvcn` is the CLI for **lvcn** — premium, responsive, customizable UI components for
-**Expo & React Native**, built for Tailwind-based styling systems (**NativeWind** and **Uniwind**).
+`lvcn-ui` is the CLI for **lvcn** — accessible, customizable UI components for
+**Expo & React Native**, built for Tailwind-based styling systems (**NativeWind** and **Uniwind**),
+with an optional native **`@expo/ui` beta base** (SwiftUI on iOS, Jetpack Compose on Android).
 
-Inspired by `shadcn/ui`: components are copied into your codebase, so you own the code and can
-customize everything.
+Inspired by `shadcn/ui`: components are copied directly into your codebase, so you own the code and
+can customize everything.
 
 ## Usage
 
-You don't need to install anything — run it with your package manager's runner.
+You don't need to install anything globally — run it with your package manager's runner.
 
 ### Initialize a project
 
-Sets up configuration (`lvcn.json`), theme, and the required files.
+Sets up configuration (`lvcn.json`), theme tokens, font loading, and styling configs.
 
 ```sh
-npx lvcn-ui@latest init
-# pnpm
-pnpm dlx lvcn-ui@latest init
-# bun
-bunx --bun lvcn-ui@latest init
-```
-
-The latest Expo SDK template is used by default. To scaffold an Expo SDK 54
-starter, pass `--expo-version 54` (works with both NativeWind and Uniwind):
-
-```sh
-npx lvcn-ui@latest init --expo-version 54
-```
-
-During beta you can also pin the beta tag explicitly:
-
-```sh
+# Current beta release (uses r/beta and defaults to Expo SDK 58)
 npx lvcn-ui@beta init
+
+# pnpm
+pnpm dlx lvcn-ui@beta init
+
+# bun
+bunx --bun lvcn-ui@beta init
+```
+
+Choose a specific Expo SDK template (`58` default, `57`, or legacy `54`), style engine (`nativewind` or `uniwind`), preset, or primitive base:
+
+```sh
+# Expo SDK 58 + Uniwind + @expo/ui beta base (requires Expo SDK 56+)
+npx lvcn-ui@beta init --engine uniwind --expo-version 58 --base expo-ui
+
+# Legacy Expo SDK 54 (rn-primitives only; @expo/ui requires SDK 56+)
+npx lvcn-ui@beta init --expo-version 54
+
+# Apply a shareable preset code, named preset, or style during init
+npx lvcn-ui@beta init --preset nova
 ```
 
 ### Add components
 
 ```sh
-# a single component
-npx lvcn-ui@latest add button
+# Single component
+npx lvcn-ui@beta add button
 
-# multiple components
-npx lvcn-ui@latest add input select checkbox
+# Multiple components
+npx lvcn-ui@beta add input select checkbox
+
+# Install the native @expo/ui variant (Expo SDK 56+, beta)
+# Components without a native variant automatically fall back to rn-primitives.
+npx lvcn-ui@beta add switch slider picker --base expo-ui
 ```
 
 Running `add` with no arguments opens an interactive multi-select of all available components.
 
-## What it does
+The beta `@expo/ui` base currently includes `LvcnExpoHost` (`expo-ui-host`) plus 9 universal
+wrappers: `bottom-sheet`, `button`, `checkbox`, `collapsible`, `list`, `picker`, `slider`,
+`switch`, and `text-input`.
 
-- **`init`** — scaffolds/configures an Expo + NativeWind or Uniwind project (theme, `lvcn.json`,
-  metro/tailwind config, global CSS, portal host for overlays, etc.).
-- **`add`** — resolves a component and its dependencies from the registry, rewrites import
-  aliases to match your project, installs npm dependencies (via `expo install` for Expo
-  projects), and writes the files into your components directory.
-- **`preset`** — inspect the current project preset code and tokens (read-only; `present` kept as alias).
-- **`apply`** — apply a shareable preset code, named preset, or style to your project (supports `--only theme,colors,font,icons,radius`).
+## Commands
 
-## Configuration
+- **`init`** — scaffolds or configures an Expo + NativeWind or Uniwind project (`lvcn.json`, theme tokens, metro/tailwind config, global CSS, portal host, fonts).
+  - Flags: `-c, --cwd`, `-n, --name`, `-y, --yes`, `-f, --force`, `-p, --package-manager`, `--preset`, `--engine <nativewind|uniwind>`, `--base <rn-primitives|expo-ui>`, `--expo-version <54|57|58>`, `--channel <stable|beta>`.
+- **`add [components...]`** — resolves components and dependencies from the registry, checks `minExpoSdk` compatibility, rewrites import aliases, installs dependencies (via `expo install` for Expo projects), and writes files into your project.
+  - Flags: `-y, --yes`, `-o, --overwrite`, `-c, --cwd`, `-p, --package-manager`, `--base <rn-primitives|expo-ui>`, `--channel <stable|beta>`.
+- **`preset`** — inspects the current project preset code and tokens (read-only; `present` kept as a hidden alias).
+- **`apply <preset>`** — applies a shareable preset code, named preset, or style to your project (supports `--only theme,colors,font,icons,radius`, `--channel`, `--package-manager`).
 
-Components are resolved from the registry at `https://lvcn.vercel.app/r`. You can point the CLI at a
-different registry (a URL, or a local folder for development) with:
+## Expo SDK Support
+
+Defined in `packages/lvcn/design-system/expo-sdks.json`:
+
+| Expo SDK | Status | `@expo/ui` base |
+|---|---|---|
+| **58** (default) | Current (Expo Go, RN 0.88, React 19.3) | Yes (`~58.2.1`) |
+| **57** | Previous (RN 0.86, React 19.2) | Yes (`~57.0.4`) |
+| **54** | Legacy (RN 0.81, React 19.1) | No (requires SDK 56+) |
+
+## Configuration & Channels
+
+- Stable releases resolve from `https://lvcn.vercel.app/r`.
+- Beta prereleases (`*-beta.*`, published under `@beta`) automatically resolve from `https://lvcn.vercel.app/r/beta`.
+- Override the registry base (HTTPS URL or local folder for development) with `LVCN_REGISTRY_URL`:
 
 ```sh
-LVCN_REGISTRY_URL=https://your-registry/r npx lvcn-ui@latest add button
+LVCN_REGISTRY_URL=https://your-registry/r npx lvcn-ui@beta add button
 ```
+
+- Project config (`lvcn.json`) supports optional `"base": "rn-primitives" | "expo-ui"` and `"expoVersion": "54" | "57" | "58"` fields (schema: `https://lvcn.vercel.app/schema.json`).
+
+## Publishing
+
+GitHub Actions (`.github/workflows/publish-cli.yml`) automatically verifies and publishes `lvcn-ui`
+to npm with `--provenance` when changes under `packages/lvcn/**` are pushed to `main` or a
+`lvcn-ui@*` / `v*` tag is pushed. Prerelease versions publish under `--tag beta`; stable versions
+publish under `--tag latest`. Configure either an `NPM_TOKEN` repository secret or npm OIDC Trusted
+Publishing.
 
 ## Links
 
