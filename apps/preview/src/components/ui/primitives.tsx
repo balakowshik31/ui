@@ -35,6 +35,13 @@
  * The full contract lives in the header of `@preview/components/ui/motion`.
  */
 
+import type {
+  Pressable as RNPressable,
+  Text as RNText,
+  TextInput as RNTextInput,
+  View as RNView,
+} from 'react-native';
+
 /** Marker: tells the CLI this file is the motion-aware variant so a later plain
  *  install cannot overwrite it. Do not remove. */
 export const MOTION_PRIMITIVES = true;
@@ -57,12 +64,6 @@ export {
  * type — `React.RefAttributes<View>` in component code keeps resolving to the real
  * native host, which is what refs still point at.
  */
-import type {
-  Pressable as RNPressable,
-  Text as RNText,
-  TextInput as RNTextInput,
-  View as RNView,
-} from 'react-native';
 
 export type View = RNView;
 export type Text = RNText;

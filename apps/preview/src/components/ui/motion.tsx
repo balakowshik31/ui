@@ -58,15 +58,15 @@ import {
   StyleSheet,
   Text as RNTextComponent,
   type TextProps,
+  type Text as RNTextHost,
   TextInput,
   type TextInputProps,
   View as RNViewComponent,
+  type View as RNViewHost,
   type StyleProp,
   type ViewProps,
   type ViewStyle,
 } from 'react-native';
-// Host instance types — used so refs on the animated hosts resolve to the real native host.
-import type { Text as RNTextHost, View as RNViewHost } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -756,18 +756,15 @@ export function useMotion(config: UseMotionConfig) {
   const semanticDriven = motionActive !== undefined;
 
   // JS-thread normalization. Recomputed only when inputs change.
+  const animateKey = JSON.stringify(animate);
+  const activeAnimateKey = JSON.stringify(activeAnimate);
+  const defaultAnimateKey = JSON.stringify(defaultAnimate);
+  const defaultActiveAnimateKey = JSON.stringify(defaultActiveAnimate);
   const n = React.useMemo(
     () => normalize({ animate, activeAnimate, defaultAnimate, defaultActiveAnimate, channel, semanticDriven }),
-    // Stringify to keep object identity from thrashing the memo.
+    // Stringified keys keep object identity from thrashing the memo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [
-      JSON.stringify(animate),
-      JSON.stringify(activeAnimate),
-      JSON.stringify(defaultAnimate),
-      JSON.stringify(defaultActiveAnimate),
-      channel,
-      semanticDriven,
-    ]
+    [animateKey, activeAnimateKey, defaultAnimateKey, defaultActiveAnimateKey, channel, semanticDriven]
   );
 
   // Entrance eligibility is decided ONCE, on the first render, so server output, the first
@@ -872,7 +869,6 @@ export function useMotion(config: UseMotionConfig) {
       overshootClamping?: boolean;
       delay?: number;
     };
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let animatedValue: any;
     if (t.type === 'timing') {
       animatedValue = withTiming(toValue as number, {
@@ -1467,14 +1463,11 @@ function mergeRefs<T>(...refs: (React.Ref<T> | undefined)[]) {
 }
 
 /** Animated wrappers are memoized per child component type — never created during render. */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const animatedTypeCache = new WeakMap<object, React.ComponentType<any>>();
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function getAnimatedType(type: object): React.ComponentType<any> {
   const cached = animatedTypeCache.get(type);
   if (cached) return cached;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const created = Animated.createAnimatedComponent(type as any) as React.ComponentType<any>;
   animatedTypeCache.set(type, created);
   return created;
@@ -1538,7 +1531,6 @@ function AnimatedMotionSlot({
   const childProps = child.props;
   const composed = composeMotionHandlers(childProps, handlers);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const props: any = {
     ...childProps,
     ...composed,

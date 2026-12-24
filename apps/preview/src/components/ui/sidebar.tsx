@@ -82,9 +82,11 @@ function SidebarProvider({
   }, [isMobile, setOpen]);
 
   // Collapse the drawer automatically when growing past the mobile breakpoint.
-  React.useEffect(() => {
+  const [prevIsMobile, setPrevIsMobile] = React.useState(isMobile);
+  if (prevIsMobile !== isMobile) {
+    setPrevIsMobile(isMobile);
     if (!isMobile && openMobile) setOpenMobile(false);
-  }, [isMobile, openMobile]);
+  }
 
   const state: SidebarState = open ? 'expanded' : 'collapsed';
 
@@ -218,7 +220,7 @@ function SidebarDesktop({
   floating?: boolean;
   children: React.ReactNode;
 }) {
-  const animated = React.useRef(new Animated.Value(width)).current;
+  const [animated] = React.useState(() => new Animated.Value(width));
   const reduceMotion = useReducedMotionPreference();
 
   React.useEffect(() => {
@@ -260,7 +262,7 @@ function SidebarDrawer({
   onOpenChange: (open: boolean) => void;
   children: React.ReactNode;
 }) {
-  const progress = React.useRef(new Animated.Value(open ? 1 : 0)).current;
+  const [progress] = React.useState(() => new Animated.Value(open ? 1 : 0));
   const reduceMotion = useReducedMotionPreference();
 
   React.useEffect(() => {
@@ -522,7 +524,14 @@ function SidebarMenuBadge({ className, ...props }: React.ComponentProps<typeof V
 function SidebarMenuSkeleton({ className, ...props }: React.ComponentProps<typeof View>) {
   const { state, isMobile } = useSidebar();
   const collapsed = state === 'collapsed' && !isMobile;
-  const width = React.useMemo<`${number}%`>(() => `${Math.floor(Math.random() * 40) + 50}%`, []);
+  const id = React.useId();
+  const width = React.useMemo<`${number}%`>(() => {
+    let hash = 0;
+    for (let i = 0; i < id.length; i += 1) {
+      hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
+    }
+    return `${(hash % 40) + 50}%`;
+  }, [id]);
   if (collapsed) {
     return (
       <View

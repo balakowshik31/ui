@@ -154,7 +154,7 @@ export function PreviewDesignSystemProvider({
     return () => {
       active = false;
     };
-  }, [colorScheme, config, normalizationWarnings, preset, resourceKey, revision, themePreset]);
+  }, [colorScheme, config, headingFont, normalizationWarnings, preset, resourceKey, revision, themePreset]);
 
   // Theme variables and the matching context value are committed in one render.
   // useLayoutEffect runs before paint, preventing a one-frame old/new theme mix.

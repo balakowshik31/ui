@@ -473,7 +473,6 @@ function AreaLineChart({
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       style={{ height }}
       // React Native Web exposes pointer offsets that are not in the native event type.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onPointerMove={(event: any) => {
         const nativeEvent = event?.nativeEvent ?? {};
         trackAt(nativeEvent.offsetX ?? nativeEvent.locationX ?? 0);
@@ -549,7 +548,6 @@ export function CustomizerDashboard({ topPad = 24 }: { topPad?: number }) {
   const [checked1, setChecked1] = React.useState(true);
   const [checked2, setChecked2] = React.useState(true);
   const [checked3, setChecked3] = React.useState(false);
-  const [checked4, setChecked4] = React.useState(false);
   const [switch1, setSwitch1] = React.useState(true);
   const [switch2, setSwitch2] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState('Overview');

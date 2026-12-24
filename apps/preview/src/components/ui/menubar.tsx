@@ -7,7 +7,7 @@ import { Portal } from '@rn-primitives/portal';
 import { Check, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react-native';
 import * as React from 'react';
 import { durations, Pressable, Text, View } from '@preview/components/ui/primitives';
-import { Platform, type StyleProp, StyleSheet, type ViewStyle } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { FadeIn, FadeOut } from 'react-native-reanimated';
 import { FullWindowOverlay as RNFullWindowOverlay } from 'react-native-screens';
 

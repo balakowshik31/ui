@@ -34,7 +34,6 @@ import { AspectRatio } from "@preview/components/ui/aspect-ratio";
 import {
   Avatar,
   AvatarFallback,
-  AvatarImage,
 } from "@preview/components/ui/avatar";
 import { Badge } from "@preview/components/ui/badge";
 import {
@@ -301,7 +300,6 @@ function AreaLineChart({
       className="text-chart-1 relative"
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={{ height }}
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       onPointerMove={(e: any) => {
         const ne = e?.nativeEvent ?? {};
         trackAt(ne.offsetX ?? ne.locationX ?? 0);

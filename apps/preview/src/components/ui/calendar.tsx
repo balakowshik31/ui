@@ -46,11 +46,14 @@ function Calendar({
   fromYear = DEFAULT_FROM_YEAR,
   toYear = DEFAULT_TO_YEAR,
 }: CalendarProps) {
-  const [currentDate, setCurrentDate] = React.useState(value || new Date());
+  const [currentDate, setCurrentDate] = React.useState(() => value ?? new Date());
+  const valueTime = value?.getTime();
+  const [prevValueTime, setPrevValueTime] = React.useState(valueTime);
 
-  React.useEffect(() => {
-    if (value) setCurrentDate(value);
-  }, [value]);
+  if (valueTime !== undefined && valueTime !== prevValueTime) {
+    setPrevValueTime(valueTime);
+    setCurrentDate(new Date(valueTime));
+  }
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -103,7 +106,7 @@ function Calendar({
     [locale, weekStartsOn],
   );
 
-  const days: Array<{ day: number; isCurrentMonth: boolean; date: Date }> = [];
+  const days: { day: number; isCurrentMonth: boolean; date: Date }[] = [];
   for (let index = firstDayIndex - 1; index >= 0; index -= 1) {
     days.push({
       day: totalDaysPrevMonth - index,

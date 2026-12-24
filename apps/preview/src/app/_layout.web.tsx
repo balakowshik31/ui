@@ -4,17 +4,25 @@ import { useColorScheme } from 'react-native';
 
 import '../global.css';
 
+const subscribeNoop = () => () => {};
+const getServerScheme = () => null;
+const getClientScheme = (): 'light' | 'dark' | null => {
+  if (typeof window === 'undefined') return null;
+  const requestedScheme = new URLSearchParams(window.location.search).get('colorScheme');
+  return requestedScheme === 'dark' || requestedScheme === 'light' ? requestedScheme : null;
+};
+
 export default function WebRootLayout() {
   const systemColorScheme = useColorScheme();
-  const [overrideScheme, setOverrideScheme] = React.useState<'light' | 'dark' | null>(null);
+  const overrideScheme = React.useSyncExternalStore(
+    subscribeNoop,
+    getClientScheme,
+    getServerScheme
+  );
 
   React.useEffect(() => {
     if (!document.title) {
       document.title = 'lvcn Preview';
-    }
-    const requestedScheme = new URLSearchParams(window.location.search).get('colorScheme');
-    if (requestedScheme === 'dark' || requestedScheme === 'light') {
-      setOverrideScheme(requestedScheme);
     }
   }, []);
 

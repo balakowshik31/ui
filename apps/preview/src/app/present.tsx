@@ -49,6 +49,11 @@ function loadCustomizerWebFonts(fontKeys: readonly PresetFont[]) {
   fontLink.href = `https://fonts.googleapis.com/css2?${families.join("&")}&display=swap`;
 }
 
+const subscribeNoop = () => () => {};
+const getServerIsTopLevelWindow = () => false;
+const getIsTopLevelWindow = () =>
+  typeof window !== "undefined" && window.self === window.top;
+
 function PresentPageContent() {
   const params = useLocalSearchParams<{
     component: string;
@@ -90,15 +95,17 @@ function PresentPageContent() {
       (params.colorScheme as "light" | "dark" | undefined) ??
       (systemColorScheme === "dark" ? "dark" : "light"),
   );
-  const [showPicker, setShowPicker] = React.useState(false);
+  const showPicker = React.useSyncExternalStore(
+    subscribeNoop,
+    getIsTopLevelWindow,
+    getServerIsTopLevelWindow,
+  );
 
   // Speak the session handshake with the embedding host: answer every
   // `lvcn:ready-request`, retry our own `lvcn:ready` until acknowledged, and
-  // apply session-scoped `lvcn:preset` updates without reloading. Also reveal the
-  // dev picker only on a top-level window.
+  // apply session-scoped `lvcn:preset` updates without reloading.
   React.useEffect(() => {
     if (typeof window === "undefined") return;
-    if (window.self === window.top) setShowPicker(true);
 
     const child = createPreviewChild({
       subscribe: (listener) => {
