@@ -12,7 +12,11 @@ export type TextInputProps = React.ComponentProps<typeof ExpoTextInput> & {
  */
 export function TextInput({ hostProps, ...props }: TextInputProps) {
   return (
-    <LvcnExpoHost matchContents={false} {...hostProps}>
+    <LvcnExpoHost
+      matchContents={{ vertical: true }}
+      {...hostProps}
+      style={[{ width: '100%' }, hostProps?.style]}
+    >
       <ExpoTextInput {...props} />
     </LvcnExpoHost>
   );

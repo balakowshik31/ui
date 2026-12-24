@@ -11,8 +11,14 @@ export type PickerProps = React.ComponentProps<typeof ExpoPicker> & {
  * Requires Expo SDK 56+.
  */
 export function Picker({ hostProps, ...props }: PickerProps) {
+  const isWheel = props.appearance === 'wheel';
+
   return (
-    <LvcnExpoHost {...hostProps}>
+    <LvcnExpoHost
+      matchContents={isWheel ? { vertical: true } : true}
+      {...hostProps}
+      style={isWheel ? [{ width: '100%' }, hostProps?.style] : hostProps?.style}
+    >
       <ExpoPicker {...props} />
     </LvcnExpoHost>
   );

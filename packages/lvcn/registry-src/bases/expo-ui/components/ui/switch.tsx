@@ -11,8 +11,14 @@ export type SwitchProps = React.ComponentProps<typeof ExpoSwitch> & {
  * Requires Expo SDK 56+.
  */
 export function Switch({ hostProps, ...props }: SwitchProps) {
+  const isLabeled = Boolean(props.label);
+
   return (
-    <LvcnExpoHost {...hostProps}>
+    <LvcnExpoHost
+      matchContents={isLabeled ? { vertical: true } : true}
+      {...hostProps}
+      style={isLabeled ? [{ width: '100%' }, hostProps?.style] : hostProps?.style}
+    >
       <ExpoSwitch {...props} />
     </LvcnExpoHost>
   );

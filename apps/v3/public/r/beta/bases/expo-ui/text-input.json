@@ -20,7 +20,7 @@
       "path": "components/ui/text-input.tsx",
       "target": "components/ui/text-input.tsx",
       "type": "registry:ui",
-      "content": "import * as React from 'react';\nimport { TextInput as ExpoTextInput } from '@expo/ui';\nimport { LvcnExpoHost, type LvcnExpoHostProps } from '@/lib/expo-ui-host';\n\nexport type TextInputProps = React.ComponentProps<typeof ExpoTextInput> & {\n  hostProps?: Omit<LvcnExpoHostProps, 'children'>;\n};\n\n/**\n * Native @expo/ui TextInput (SwiftUI on iOS, Jetpack Compose on Android, JS on web).\n * Requires Expo SDK 56+.\n */\nexport function TextInput({ hostProps, ...props }: TextInputProps) {\n  return (\n    <LvcnExpoHost matchContents={false} {...hostProps}>\n      <ExpoTextInput {...props} />\n    </LvcnExpoHost>\n  );\n}\n"
+      "content": "import * as React from 'react';\nimport { TextInput as ExpoTextInput } from '@expo/ui';\nimport { LvcnExpoHost, type LvcnExpoHostProps } from '@/lib/expo-ui-host';\n\nexport type TextInputProps = React.ComponentProps<typeof ExpoTextInput> & {\n  hostProps?: Omit<LvcnExpoHostProps, 'children'>;\n};\n\n/**\n * Native @expo/ui TextInput (SwiftUI on iOS, Jetpack Compose on Android, JS on web).\n * Requires Expo SDK 56+.\n */\nexport function TextInput({ hostProps, ...props }: TextInputProps) {\n  return (\n    <LvcnExpoHost\n      matchContents={{ vertical: true }}\n      {...hostProps}\n      style={[{ width: '100%' }, hostProps?.style]}\n    >\n      <ExpoTextInput {...props} />\n    </LvcnExpoHost>\n  );\n}\n"
     }
   ]
 }

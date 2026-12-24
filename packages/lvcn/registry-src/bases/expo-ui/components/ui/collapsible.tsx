@@ -12,7 +12,11 @@ export type CollapsibleProps = React.ComponentProps<typeof ExpoCollapsible> & {
  */
 export function Collapsible({ hostProps, ...props }: CollapsibleProps) {
   return (
-    <LvcnExpoHost matchContents={false} {...hostProps}>
+    <LvcnExpoHost
+      matchContents={{ vertical: true }}
+      {...hostProps}
+      style={[{ width: '100%' }, hostProps?.style]}
+    >
       <ExpoCollapsible {...props} />
     </LvcnExpoHost>
   );

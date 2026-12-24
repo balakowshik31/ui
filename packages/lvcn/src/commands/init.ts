@@ -41,6 +41,7 @@ import {
 import { DEFAULT_PRESETS } from "../preset/defaults.js"
 import { normalizeLvcnConfig } from "../utils/normalize-config.js"
 import { configureProjectFonts } from "../utils/project-fonts.js"
+import { getInstallCommand, isExpoProject } from "../utils/install.js"
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -805,16 +806,32 @@ export async function runInit(options: z.infer<typeof initOptionsSchema>) {
 
   console.log(pc.blue(`Installing dependencies using ${pc.cyan(packageManager!)}...`))
 
+  const expoProject = isExpoProject(projectPath)
+
   // Install dependencies: in existing project we install only style-engine specific packages, otherwise run full install
   if (hasPackageJson) {
-    const deps =
-      styleEngine === "uniwind"
-        ? ["uniwind", "tailwindcss", "class-variance-authority", "@rn-primitives/portal", "react-native-gesture-handler"]
-        : ["nativewind", "tailwindcss", "class-variance-authority", "@rn-primitives/portal", "react-native-gesture-handler"]
-    await execa(packageManager!, ["install", ...deps], {
-      cwd: projectPath,
-      stdio: "inherit",
-    })
+    const tailwindSpec = styleEngine === "uniwind" ? "tailwindcss@^4" : "tailwindcss@^3"
+    const jsDeps = [styleEngine, tailwindSpec, "class-variance-authority", "@rn-primitives/portal"]
+    const nativeDeps = [
+      "react-native-gesture-handler",
+      ...(options.base === "expo-ui" ? ["@expo/ui"] : []),
+    ]
+    if (expoProject) {
+      await execa(packageManager!, ["install", ...jsDeps], {
+        cwd: projectPath,
+        stdio: "inherit",
+      })
+      const nativeInstall = getInstallCommand(packageManager!, nativeDeps, true)
+      await execa(nativeInstall.cmd, nativeInstall.args, {
+        cwd: projectPath,
+        stdio: "inherit",
+      })
+    } else {
+      await execa(packageManager!, ["install", ...jsDeps, ...nativeDeps], {
+        cwd: projectPath,
+        stdio: "inherit",
+      })
+    }
   } else {
     await execa(packageManager!, ["install"], {
       cwd: projectPath,
@@ -823,17 +840,31 @@ export async function runInit(options: z.infer<typeof initOptionsSchema>) {
   }
 
   // Install exact selected font + icon packages for every initialization path.
-  const presetDeps = Array.from(new Set([
+  const jsPresetDeps = Array.from(new Set([
     ...fontResource.packageSpecifiers,
     ...ICON_PACKAGE_DEPENDENCIES[presetConfig.iconLibrary],
-    "react-native-svg",
   ]))
+  const presetDeps = [...jsPresetDeps, "react-native-svg"]
   console.log(pc.blue(`Installing design-system packages: ${pc.cyan(presetDeps.join(", "))}...`))
   try {
-    await execa(packageManager!, ["install", ...presetDeps], {
-      cwd: projectPath,
-      stdio: "inherit",
-    })
+    if (expoProject) {
+      if (jsPresetDeps.length > 0) {
+        await execa(packageManager!, ["install", ...jsPresetDeps], {
+          cwd: projectPath,
+          stdio: "inherit",
+        })
+      }
+      const svgInstall = getInstallCommand(packageManager!, ["react-native-svg"], true)
+      await execa(svgInstall.cmd, svgInstall.args, {
+        cwd: projectPath,
+        stdio: "inherit",
+      })
+    } else {
+      await execa(packageManager!, ["install", ...presetDeps], {
+        cwd: projectPath,
+        stdio: "inherit",
+      })
+    }
   } catch {
     console.log(pc.yellow(`⚠ Could not install some design-system packages. Install manually: ${presetDeps.join(" ")}`))
   }

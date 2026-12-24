@@ -5,7 +5,7 @@
     "58": {
       "status": "current",
       "label": "Expo SDK 58 (latest)",
-      "reactNative": "0.88.0",
+      "reactNative": "0.88.1",
       "react": "19.3.0",
       "engines": ["nativewind", "uniwind"],
       "expoUi": true,

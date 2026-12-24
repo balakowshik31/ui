@@ -116,7 +116,7 @@ Source of truth: [`packages/lvcn/design-system/expo-sdks.json`](packages/lvcn/de
 
 | Expo SDK | Status | React Native | React | `@expo/ui` base |
 | --- | --- | --- | --- | --- |
-| **58** (default) | Current | `0.88.0` | `19.3.0` | Yes (`~58.2.1`) |
+| **58** (default) | Current | `0.88.1` | `19.3.0` | Yes (`~58.2.1`) |
 | **57** | Previous | `0.86.0` | `19.2.3` | Yes (`~57.0.4`) |
 | **54** | Legacy | `0.81.5` | `19.1.0` | No (requires SDK `56+`) |
 

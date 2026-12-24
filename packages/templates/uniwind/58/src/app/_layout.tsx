@@ -8,6 +8,8 @@ import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { useLvcnFonts } from '@/lib/lvcn-fonts';
 import AppTabs from '@/components/app-tabs';
 
+import '../global.css';
+
 SplashScreen.preventAutoHideAsync();
 
 export default function TabLayout() {

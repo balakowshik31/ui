@@ -20,7 +20,7 @@
       "path": "components/ui/bottom-sheet.tsx",
       "target": "components/ui/bottom-sheet.tsx",
       "type": "registry:ui",
-      "content": "import * as React from 'react';\nimport { BottomSheet as ExpoBottomSheet } from '@expo/ui';\nimport { LvcnExpoHost, type LvcnExpoHostProps } from '@/lib/expo-ui-host';\n\nexport type BottomSheetProps = React.ComponentProps<typeof ExpoBottomSheet> & {\n  hostProps?: Omit<LvcnExpoHostProps, 'children'>;\n};\n\n/**\n * Native @expo/ui BottomSheet (SwiftUI on iOS, Jetpack Compose on Android, JS on web).\n * Requires Expo SDK 56+.\n */\nexport function BottomSheet({ hostProps, ...props }: BottomSheetProps) {\n  return (\n    <LvcnExpoHost matchContents={false} {...hostProps}>\n      <ExpoBottomSheet {...props} />\n    </LvcnExpoHost>\n  );\n}\n"
+      "content": "import * as React from 'react';\nimport { BottomSheet as ExpoBottomSheet } from '@expo/ui';\n\nexport type BottomSheetProps = React.ComponentProps<typeof ExpoBottomSheet>;\n\n/**\n * Native @expo/ui BottomSheet (SwiftUI on iOS, Jetpack Compose on Android, HTML <dialog> on web).\n * Per official Expo UI docs, universal BottomSheet renders outside <Host>.\n * Requires Expo SDK 56+.\n */\nexport function BottomSheet(props: BottomSheetProps) {\n  return <ExpoBottomSheet {...props} />;\n}\n"
     }
   ]
 }

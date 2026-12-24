@@ -14,6 +14,7 @@ import {
 } from "../utils/registry-url.js"
 import { normalizeLvcnConfig } from "../utils/normalize-config.js"
 import { configureProjectFonts } from "../utils/project-fonts.js"
+import { getInstallCommand, isExpoProject } from "../utils/install.js"
 
 const SAFE_REGISTRY_NAME = /^[a-z0-9][a-z0-9-]*$/
 const MAX_REGISTRY_RESPONSE_BYTES = 5 * 1024 * 1024
@@ -124,41 +125,6 @@ export const BETA_COMPONENTS = new Set<string>(["motion"])
 // Marker exported by the MOTION-AWARE `components/ui/primitives.tsx`. Used to stop the
 // plain seam (a dependency of every component) from overwriting the motion-aware one.
 const MOTION_PRIMITIVES_MARKER = "MOTION_PRIMITIVES"
-
-// Detect whether the target project is an Expo project (so we can defer to
-// `expo install` for SDK-compatible native module versions).
-function isExpoProject(cwd: string): boolean {
-  try {
-    const pkg = fs.readJsonSync(path.join(cwd, "package.json"))
-    return Boolean(pkg?.dependencies?.expo || pkg?.devDependencies?.expo)
-  } catch {
-    return false
-  }
-}
-
-// Build the dependency-install command. For Expo projects we invoke the local
-// `expo install` via the chosen package manager's runner; `expo install` pins
-// native modules to the SDK's bundled versions and installs everything else
-// normally. Non-Expo projects fall back to a plain package-manager install.
-function getInstallCommand(
-  packageManager: "npm" | "yarn" | "pnpm" | "bun",
-  deps: string[],
-  useExpo: boolean
-): { cmd: string; args: string[] } {
-  if (!useExpo) {
-    return { cmd: packageManager, args: ["install", ...deps] }
-  }
-  switch (packageManager) {
-    case "pnpm":
-      return { cmd: "pnpm", args: ["exec", "expo", "install", ...deps] }
-    case "yarn":
-      return { cmd: "yarn", args: ["expo", "install", ...deps] }
-    case "bun":
-      return { cmd: "bunx", args: ["--bun", "expo", "install", ...deps] }
-    default:
-      return { cmd: "npx", args: ["expo", "install", ...deps] }
-  }
-}
 
 const COMPONENT_BASES = ["rn-primitives", "expo-ui"] as const
 type ComponentBase = (typeof COMPONENT_BASES)[number]

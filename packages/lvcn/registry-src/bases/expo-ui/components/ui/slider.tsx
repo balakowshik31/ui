@@ -12,7 +12,11 @@ export type SliderProps = React.ComponentProps<typeof ExpoSlider> & {
  */
 export function Slider({ hostProps, ...props }: SliderProps) {
   return (
-    <LvcnExpoHost matchContents={false} {...hostProps}>
+    <LvcnExpoHost
+      matchContents={{ vertical: true }}
+      {...hostProps}
+      style={[{ width: '100%' }, hostProps?.style]}
+    >
       <ExpoSlider {...props} />
     </LvcnExpoHost>
   );

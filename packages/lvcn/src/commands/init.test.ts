@@ -545,7 +545,7 @@ describe("runInit", () => {
     expect(appContent).toContain('import "./global.css";')
 
     // Verify it installed the correct style engine packages
-    expect(execa).toHaveBeenCalledWith("npm", ["install", "nativewind", "tailwindcss", "class-variance-authority", "@rn-primitives/portal", "react-native-gesture-handler"], {
+    expect(execa).toHaveBeenCalledWith("npm", ["install", "nativewind", "tailwindcss@^3", "class-variance-authority", "@rn-primitives/portal", "react-native-gesture-handler"], {
       cwd: tempCwd,
       stdio: "inherit",
     })
@@ -633,7 +633,7 @@ export default function Layout() {
     expect(layoutContent).toContain('import "../global.css";')
 
     // Verify it installed uniwind packages
-    expect(execa).toHaveBeenCalledWith("npm", ["install", "uniwind", "tailwindcss", "class-variance-authority", "@rn-primitives/portal", "react-native-gesture-handler"], {
+    expect(execa).toHaveBeenCalledWith("npm", ["install", "uniwind", "tailwindcss@^4", "class-variance-authority", "@rn-primitives/portal", "react-native-gesture-handler"], {
       cwd: tempCwd,
       stdio: "inherit",
     })
@@ -717,5 +717,40 @@ module.exports = {
 
     const tw = await readFile(path.join(tempCwd, "tailwind.config.js"), "utf8")
     expect(tw).toBe(originalTw)
+  })
+
+  it("should use expo install for native modules and @expo/ui in existing Expo projects", async () => {
+    await writeFile(
+      path.join(tempCwd, "package.json"),
+      JSON.stringify({ name: "existing-expo-app", dependencies: { expo: "~58.1.5" } }, null, 2),
+      "utf8"
+    )
+    await fs.ensureDir(path.join(tempCwd, "src/app"))
+    await writeFile(
+      path.join(tempCwd, "src/app/_layout.tsx"),
+      `export default function Layout() {}`,
+      "utf8"
+    )
+
+    await runInit({ cwd: tempCwd, yes: true, force: false, base: "expo-ui", expoVersion: "58" })
+
+    const lvcn = fs.readJsonSync(path.join(tempCwd, "lvcn.json"))
+    expect(lvcn.base).toBe("expo-ui")
+
+    expect(execa).toHaveBeenCalledWith(
+      "npm",
+      ["install", "nativewind", "tailwindcss@^3", "class-variance-authority", "@rn-primitives/portal"],
+      { cwd: tempCwd, stdio: "inherit" }
+    )
+    expect(execa).toHaveBeenCalledWith(
+      "npx",
+      ["expo", "install", "react-native-gesture-handler", "@expo/ui"],
+      { cwd: tempCwd, stdio: "inherit" }
+    )
+    expect(execa).toHaveBeenCalledWith(
+      "npx",
+      ["expo", "install", "react-native-svg"],
+      { cwd: tempCwd, stdio: "inherit" }
+    )
   })
 })

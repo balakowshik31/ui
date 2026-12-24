@@ -61,6 +61,7 @@ const config: NextConfig = {
     "@rn-primitives/toggle-group",
     "@rn-primitives/tooltip",
     "nativewind",
+    "phosphor-react-native",
     "react-native",
     "react-native-css-interop",
     "react-native-gesture-handler",

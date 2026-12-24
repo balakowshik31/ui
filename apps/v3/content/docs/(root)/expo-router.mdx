@@ -13,36 +13,28 @@ When you scaffold a new project with the CLI, Expo Router is included and config
 <PMTabContent value="npm">
 
 ```bash
-npx lvcn-ui@latest init -n my-app
-# or
-npx lvcn-ui@latest init -n my-app
+npx lvcn-ui@beta init -n my-app
 ```
 
 </PMTabContent>
 <PMTabContent value="yarn">
 
 ```bash
-yarn dlx lvcn-ui@latest init -n my-app
-# or
-yarn dlx lvcn-ui@latest init -n my-app
+yarn dlx lvcn-ui@beta init -n my-app
 ```
 
 </PMTabContent>
 <PMTabContent value="pnpm">
 
 ```bash
-pnpm dlx lvcn-ui@latest init -n my-app
-# or
-pnpm dlx lvcn-ui@latest init -n my-app
+pnpm dlx lvcn-ui@beta init -n my-app
 ```
 
 </PMTabContent>
 <PMTabContent value="bun">
 
 ```bash
-bunx --bun lvcn-ui@latest init -n my-app
-# or
-bunx --bun lvcn-ui@latest init -n my-app
+bunx --bun lvcn-ui@beta init -n my-app
 ```
 
 </PMTabContent>
@@ -50,10 +42,10 @@ bunx --bun lvcn-ui@latest init -n my-app
 
 The generated template includes:
 
-- `app/` directory with file-based routing
-- `app/_layout.tsx` — root layout with theme provider and font loading
-- `app/(tabs)/` — tab navigation group
-- `app/(tabs)/_layout.tsx` — tab bar configuration
+- `src/app/` (or `app/`) directory with file-based routing
+- `_layout.tsx` — root layout with theme provider and font loading
+- `(tabs)/` — tab navigation group
+- `(tabs)/_layout.tsx` — tab bar configuration
 
 ## Existing project
 
@@ -63,36 +55,28 @@ If you already have an Expo Router project, run `init` to add lvcn:
 <PMTabContent value="npm">
 
 ```bash
-npx lvcn-ui@latest init
-# or
-npx lvcn-ui@latest init
+npx lvcn-ui@beta init
 ```
 
 </PMTabContent>
 <PMTabContent value="yarn">
 
 ```bash
-yarn dlx lvcn-ui@latest init
-# or
-yarn dlx lvcn-ui@latest init
+yarn dlx lvcn-ui@beta init
 ```
 
 </PMTabContent>
 <PMTabContent value="pnpm">
 
 ```bash
-pnpm dlx lvcn-ui@latest init
-# or
-pnpm dlx lvcn-ui@latest init
+pnpm dlx lvcn-ui@beta init
 ```
 
 </PMTabContent>
 <PMTabContent value="bun">
 
 ```bash
-bunx --bun lvcn-ui@latest init
-# or
-bunx --bun lvcn-ui@latest init
+bunx --bun lvcn-ui@beta init
 ```
 
 </PMTabContent>
@@ -104,36 +88,28 @@ Then add your first component:
 <PMTabContent value="npm">
 
 ```bash
-npx lvcn-ui@latest add button text
-# or
-npx lvcn-ui@latest add button text
+npx lvcn-ui@beta add button text
 ```
 
 </PMTabContent>
 <PMTabContent value="yarn">
 
 ```bash
-yarn dlx lvcn-ui@latest add button text
-# or
-yarn dlx lvcn-ui@latest add button text
+yarn dlx lvcn-ui@beta add button text
 ```
 
 </PMTabContent>
 <PMTabContent value="pnpm">
 
 ```bash
-pnpm dlx lvcn-ui@latest add button text
-# or
-pnpm dlx lvcn-ui@latest add button text
+pnpm dlx lvcn-ui@beta add button text
 ```
 
 </PMTabContent>
 <PMTabContent value="bun">
 
 ```bash
-bunx --bun lvcn-ui@latest add button text
-# or
-bunx --bun lvcn-ui@latest add button text
+bunx --bun lvcn-ui@beta add button text
 ```
 
 </PMTabContent>
@@ -252,6 +228,7 @@ const config = getDefaultConfig(__dirname)
 
 module.exports = withNativeWind(config, {
   input: "./src/global.css",
+  inlineRem: 16,
 })
 ```
 
@@ -261,12 +238,13 @@ For Uniwind projects, the metro plugin is configured automatically:
 
 ```js
 const { getDefaultConfig } = require("expo/metro-config")
-const { withUniwwind } = require("uniwind/metro")
+const { withUniwindConfig } = require("uniwind/metro")
 
 const config = getDefaultConfig(__dirname)
 
-module.exports = withUniwwind(config, {
-  input: "./src/global.css",
+module.exports = withUniwindConfig(config, {
+  cssEntryFile: "./src/global.css",
+  dtsFile: "./src/uniwind-types.d.ts",
 })
 ```
 
@@ -275,7 +253,7 @@ module.exports = withUniwwind(config, {
 lvcn components use `Platform.select` internally where native and web behavior differs. When using Expo Router's web support, components automatically adapt:
 
 - **Dialogs** use native modal presentations on iOS/Android, DOM portals on web
-- **Select** uses native picker on mobile, HTML select on web
+- **Select** uses `@rn-primitives/select` (overlay menu on native and web); for a native wheel/menu picker on Expo SDK 56+, use the optional `@expo/ui` `Picker` base (`--base expo-ui`)
 - **Popovers** use measured positioning on native, CSS positioning on web
 
 You don't need to write platform checks for these — the components handle it.
