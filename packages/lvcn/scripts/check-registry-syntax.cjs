@@ -77,5 +77,27 @@ if (fs.existsSync(stylesRoot)) {
   }
 }
 
+const basesRoot = path.join(registryChannel.registryRoot(), 'bases');
+if (fs.existsSync(basesRoot)) {
+  for (const baseName of fs.readdirSync(basesRoot)) {
+    const baseDir = path.join(basesRoot, baseName);
+    if (!fs.statSync(baseDir).isDirectory()) continue;
+    for (const entry of fs.readdirSync(baseDir)) {
+      if (!entry.endsWith('.json') || entry === 'index.json') continue;
+      const item = JSON.parse(fs.readFileSync(path.join(baseDir, entry), 'utf8'));
+      for (const file of item.files || []) {
+        if (!file.content || !/\.tsx?$/.test(file.path || '')) continue;
+        checked += 1;
+        const label = `bases/${baseName}/${file.path}`;
+        const errors = parseErrors(label, file.content);
+        if (errors.length === 0) continue;
+        failed += 1;
+        console.log(`\nFAIL generated ${label}`);
+        for (const error of errors.slice(0, 4)) console.log(error);
+      }
+    }
+  }
+}
+
 console.log(`\nparsed ${checked} file(s), ${failed} with syntax errors`);
 process.exit(failed === 0 ? 0 : 1);

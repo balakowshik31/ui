@@ -2,7 +2,7 @@
   "name": "lvcn-ui",
   "description": "CLI and registry tool for Expo and React Native components styled with NativeWind and Uniwind.",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.2.0-beta.0",
   "private": false,
   "license": "MIT",
   "keywords": [

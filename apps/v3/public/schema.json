@@ -31,6 +31,23 @@
         "uniwind"
       ]
     },
+    "base": {
+      "type": "string",
+      "description": "Optional component primitive base layer (defaults to rn-primitives). expo-ui requires Expo SDK 56+ and is currently on the beta channel.",
+      "enum": [
+        "rn-primitives",
+        "expo-ui"
+      ]
+    },
+    "expoVersion": {
+      "type": "string",
+      "description": "Target Expo SDK major version.",
+      "enum": [
+        "54",
+        "57",
+        "58"
+      ]
+    },
     "tsx": {
       "type": "boolean",
       "description": "Whether generated source uses TypeScript."

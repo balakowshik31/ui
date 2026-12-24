@@ -31,7 +31,10 @@ run('generate-design-system.cjs', { LVCN_REGISTRY_CHANNEL: 'beta' });
 console.log('\n=== 2/3 Building Stable Channel (apps/v3/public/r) ===');
 run('build-registry.cjs', { LVCN_REGISTRY_CHANNEL: 'stable' });
 
-console.log('\n=== 3/3 Building Beta Channel (apps/v3/public/r/beta) ===');
+console.log('\n=== 3/4 Building Beta Channel (apps/v3/public/r/beta) ===');
 run('build-registry.cjs', { LVCN_REGISTRY_CHANNEL: 'beta' });
+
+console.log('\n=== 4/4 Building Beta @expo/ui Base Layer (apps/v3/public/r/beta/bases/expo-ui) ===');
+run('build-expo-ui-base.cjs', { LVCN_REGISTRY_CHANNEL: 'beta' });
 
 console.log('\n✔ Successfully built registry across both stable and beta channels!\n');

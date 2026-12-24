@@ -160,12 +160,30 @@ function getInstallCommand(
   }
 }
 
+const COMPONENT_BASES = ["rn-primitives", "expo-ui"] as const
+type ComponentBase = (typeof COMPONENT_BASES)[number]
+
+function getProjectExpoMajor(cwd: string): number | undefined {
+  const pkgPath = path.join(cwd, "package.json")
+  if (!fs.existsSync(pkgPath)) return undefined
+  try {
+    const pkg = fs.readJsonSync(pkgPath)
+    const spec = pkg?.dependencies?.expo ?? pkg?.devDependencies?.expo
+    if (typeof spec !== "string") return undefined
+    const match = spec.match(/\d+/)
+    return match ? Number(match[0]) : undefined
+  } catch {
+    return undefined
+  }
+}
+
 export const addOptionsSchema = z.object({
   components: z.array(z.string()).optional(),
   yes: z.boolean().default(false),
   overwrite: z.boolean().default(false),
   cwd: z.string(),
   packageManager: z.enum(["npm", "yarn", "pnpm", "bun"]).optional(),
+  base: z.enum(COMPONENT_BASES).optional(),
   channel: z.enum(["stable", "beta"]).optional(),
 })
 
@@ -183,6 +201,10 @@ export const add = new Command()
   .option(
     "-p, --package-manager <package-manager>",
     "the package manager to use. (npm, yarn, pnpm, bun)"
+  )
+  .option(
+    "--base <base>",
+    "component primitive base (rn-primitives, expo-ui). expo-ui requires Expo SDK 56+ (beta)."
   )
   .option(
     "--channel <channel>",
@@ -252,7 +274,17 @@ export async function runAdd(options: z.infer<typeof addOptionsSchema>) {
   const style = lvcnConfig.style
   const iconLibrary = lvcnConfig.iconLibrary || "lucide"
   const styleEngine = lvcnConfig.styleEngine || "nativewind"
+  const base: ComponentBase =
+    options.base ||
+    (lvcnConfig.base === "expo-ui" ? "expo-ui" : "rn-primitives")
+  const projectExpoMajor = getProjectExpoMajor(cwd)
   const packageManager = options.packageManager || getPackageManager(cwd)
+
+  if (base === "expo-ui" && projectExpoMajor !== undefined && projectExpoMajor < 56) {
+    throw new Error(
+      `The "@expo/ui" base requires Expo SDK 56 or newer (detected Expo SDK ${projectExpoMajor}). Upgrade Expo or pass --base rn-primitives.`
+    )
+  }
 
   const queue = [...componentsToAdd]
   const resolvedComponents = new Set<string>()
@@ -271,10 +303,27 @@ export async function runAdd(options: z.infer<typeof addOptionsSchema>) {
     // Fetch registry item (cached per run to avoid duplicate HTTP requests)
     let registryItem: any
     try {
-      registryItem = await fetchRegistryItem(componentName, style, styleEngine, iconLibrary, itemCache)
+      registryItem = await fetchRegistryItem(
+        componentName,
+        style,
+        styleEngine,
+        iconLibrary,
+        itemCache,
+        base
+      )
     } catch (error: any) {
       throw new Error(
         `Component '${componentName}' not found in registry under style '${style}' and engine '${styleEngine}': ${error.message}`
+      )
+    }
+
+    if (
+      typeof registryItem.minExpoSdk === "number" &&
+      projectExpoMajor !== undefined &&
+      projectExpoMajor < registryItem.minExpoSdk
+    ) {
+      throw new Error(
+        `Component '${componentName}' (${registryItem.base || base}) requires Expo SDK ${registryItem.minExpoSdk}+ (detected Expo SDK ${projectExpoMajor}).`
       )
     }
 
@@ -702,18 +751,23 @@ async function fetchRegistryItem(
   style: string,
   styleEngine: string,
   iconLibrary?: string,
-  cache?: Map<string, any>
+  cache?: Map<string, any>,
+  base: ComponentBase = "rn-primitives"
 ): Promise<any> {
   if (!SAFE_REGISTRY_NAME.test(name)) {
     throw new Error(`Invalid registry item name: "${name}"`)
   }
   const effectiveIconLib = iconLibrary || "lucide"
-  const cacheKey = `${styleEngine}:${style}:${effectiveIconLib}:${name}`
+  const cacheKey = `${base}:${styleEngine}:${style}:${effectiveIconLib}:${name}`
   if (cache?.has(cacheKey)) {
     return cache.get(cacheKey)
   }
 
   const registryUrl = getRegistryUrl().replace(/\/+$/, "")
+  const baseCandidates =
+    base === "expo-ui" && name !== "semantic-icon"
+      ? [`bases/expo-ui/${name}.json`]
+      : []
   const candidates =
     name === "semantic-icon"
       ? [
@@ -730,20 +784,29 @@ async function fetchRegistryItem(
           `blocks/${style}/${name}.json`,
           `blocks/${name}.json`,
         ]
+  const allCandidates = [...baseCandidates, ...candidates]
 
   if (registryUrl.startsWith("file://") || !registryUrl.startsWith("http")) {
     const cleanPath = registryUrl.startsWith("file://")
       ? fileURLToPath(registryUrl)
       : registryUrl
     const searchRoots = [path.resolve(cleanPath)]
-    if (BETA_COMPONENTS.has(name) && path.basename(cleanPath) !== "beta") {
+    if (
+      (BETA_COMPONENTS.has(name) || base === "expo-ui") &&
+      path.basename(cleanPath) !== "beta"
+    ) {
       searchRoots.unshift(path.resolve(cleanPath, "beta"))
     }
     for (const root of searchRoots) {
-      for (const candidate of candidates) {
+      for (const candidate of allCandidates) {
         const itemPath = assertWithinRoot(root, path.resolve(root, candidate), candidate)
         if (fs.existsSync(itemPath)) {
           const parsed = registryItemSchema.parse(await fs.readJson(itemPath))
+          if (base === "expo-ui" && baseCandidates.length > 0 && !candidate.startsWith("bases/")) {
+            console.log(
+              pc.dim(`ℹ "${name}" has no @expo/ui native variant yet — falling back to rn-primitives.`)
+            )
+          }
           cache?.set(cacheKey, parsed)
           return parsed
         }
@@ -754,17 +817,17 @@ async function fetchRegistryItem(
 
   assertAllowedRegistryUrl(registryUrl)
   let lastStatus = "not found"
-  const urlsToTry: string[] = []
-  if (BETA_COMPONENTS.has(name) && !registryUrl.endsWith("/beta")) {
-    for (const candidate of candidates) {
-      urlsToTry.push(`${registryUrl}/beta/${candidate}`)
+  const urlsToTry: Array<{ url: string; candidate: string }> = []
+  if ((BETA_COMPONENTS.has(name) || base === "expo-ui") && !registryUrl.endsWith("/beta")) {
+    for (const candidate of allCandidates) {
+      urlsToTry.push({ url: `${registryUrl}/beta/${candidate}`, candidate })
     }
   }
-  for (const candidate of candidates) {
-    urlsToTry.push(`${registryUrl}/${candidate}`)
+  for (const candidate of allCandidates) {
+    urlsToTry.push({ url: `${registryUrl}/${candidate}`, candidate })
   }
 
-  for (const url of urlsToTry) {
+  for (const { url, candidate } of urlsToTry) {
     assertAllowedRegistryUrl(url)
     const response = await fetch(url, { signal: AbortSignal.timeout(15000) })
     if (response.ok) {
@@ -777,6 +840,11 @@ async function fetchRegistryItem(
         throw new Error(`Registry response exceeds ${MAX_REGISTRY_RESPONSE_BYTES} bytes: ${url}`)
       }
       const parsed = registryItemSchema.parse(JSON.parse(rawText))
+      if (base === "expo-ui" && baseCandidates.length > 0 && !candidate.startsWith("bases/")) {
+        console.log(
+          pc.dim(`ℹ "${name}" has no @expo/ui native variant yet — falling back to rn-primitives.`)
+        )
+      }
       cache?.set(cacheKey, parsed)
       return parsed
     }

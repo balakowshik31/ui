@@ -1,0 +1,26 @@
+{
+  "name": "list",
+  "type": "registry:ui",
+  "base": "expo-ui",
+  "minExpoSdk": 56,
+  "recommendedExpoUi": "~58.2.1",
+  "platforms": [
+    "ios",
+    "android",
+    "web"
+  ],
+  "dependencies": [
+    "@expo/ui"
+  ],
+  "registryDependencies": [
+    "expo-ui-host"
+  ],
+  "files": [
+    {
+      "path": "components/ui/list.tsx",
+      "target": "components/ui/list.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from 'react';\nimport { List as ExpoList } from '@expo/ui';\nimport { LvcnExpoHost, type LvcnExpoHostProps } from '@/lib/expo-ui-host';\n\nexport type ListProps = React.ComponentProps<typeof ExpoList> & {\n  hostProps?: Omit<LvcnExpoHostProps, 'children'>;\n};\n\n/**\n * Native @expo/ui List (SwiftUI on iOS, Jetpack Compose on Android, JS on web).\n * Requires Expo SDK 56+.\n */\nexport function List({ hostProps, ...props }: ListProps) {\n  return (\n    <LvcnExpoHost matchContents={false} {...hostProps}>\n      <ExpoList {...props} />\n    </LvcnExpoHost>\n  );\n}\n"
+    }
+  ]
+}

@@ -45,9 +45,22 @@ export function normalizeLvcnConfig(input: unknown): LvcnConfigNormalization {
     menuColor: record.menuColor,
   }
   const normalization = normalizePreset(candidate)
+  const warnings = [...normalization.warnings]
+  let base: 'rn-primitives' | 'expo-ui' | undefined
+  if (record.base !== undefined) {
+    if (record.base === 'rn-primitives' || record.base === 'expo-ui') {
+      base = record.base
+    } else {
+      warnings.push(
+        `Unknown base "${String(record.base)}" — falling back to "rn-primitives".`
+      )
+      base = 'rn-primitives'
+    }
+  }
   const config = {
     ...record,
     ...normalization.config,
+    ...(base ? { base } : {}),
     tailwind: {
       ...tailwindObj,
       baseColor: normalization.config.baseColor,
@@ -55,7 +68,7 @@ export function normalizeLvcnConfig(input: unknown): LvcnConfigNormalization {
   } as Record<string, any> & PresetConfig
   return {
     config,
-    warnings: normalization.warnings,
+    warnings,
     changed: stableStringify(config) !== stableStringify(record),
   }
 }

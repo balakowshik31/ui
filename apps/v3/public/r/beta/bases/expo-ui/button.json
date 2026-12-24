@@ -1,0 +1,26 @@
+{
+  "name": "button",
+  "type": "registry:ui",
+  "base": "expo-ui",
+  "minExpoSdk": 56,
+  "recommendedExpoUi": "~58.2.1",
+  "platforms": [
+    "ios",
+    "android",
+    "web"
+  ],
+  "dependencies": [
+    "@expo/ui"
+  ],
+  "registryDependencies": [
+    "expo-ui-host"
+  ],
+  "files": [
+    {
+      "path": "components/ui/button.tsx",
+      "target": "components/ui/button.tsx",
+      "type": "registry:ui",
+      "content": "import * as React from 'react';\nimport { Button as ExpoButton } from '@expo/ui';\nimport { LvcnExpoHost, type LvcnExpoHostProps } from '@/lib/expo-ui-host';\n\nexport type ButtonProps = React.ComponentProps<typeof ExpoButton> & {\n  hostProps?: Omit<LvcnExpoHostProps, 'children'>;\n};\n\n/**\n * Native @expo/ui Button (SwiftUI on iOS, Jetpack Compose on Android, JS on web).\n * Requires Expo SDK 56+.\n */\nexport function Button({ hostProps, ...props }: ButtonProps) {\n  return (\n    <LvcnExpoHost {...hostProps}>\n      <ExpoButton {...props} />\n    </LvcnExpoHost>\n  );\n}\n"
+    }
+  ]
+}

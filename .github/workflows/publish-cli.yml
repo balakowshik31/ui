@@ -1,0 +1,106 @@
+name: Publish CLI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "packages/lvcn/**"
+      - ".github/workflows/publish-cli.yml"
+    tags:
+      - "lvcn-ui@*"
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: "npm dist-tag override (auto derives beta for prerelease versions, latest otherwise)"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - beta
+          - latest
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-cli
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.0.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Determine version, dist-tag, and publish state
+        id: meta
+        env:
+          INPUT_DIST_TAG: ${{ inputs.dist_tag || 'auto' }}
+        run: |
+          PKG_NAME=$(node -p "require('./packages/lvcn/package.json').name")
+          PKG_VERSION=$(node -p "require('./packages/lvcn/package.json').version")
+
+          if [ "$INPUT_DIST_TAG" = "auto" ]; then
+            if [[ "$PKG_VERSION" == *"-beta"* || "$PKG_VERSION" == *"-"* ]]; then
+              DIST_TAG="beta"
+            else
+              DIST_TAG="latest"
+            fi
+          else
+            DIST_TAG="$INPUT_DIST_TAG"
+          fi
+
+          if npm view "${PKG_NAME}@${PKG_VERSION}" version >/dev/null 2>&1; then
+            PUBLISHED="true"
+            echo "${PKG_NAME}@${PKG_VERSION} is already published on npm — skipping."
+          else
+            PUBLISHED="false"
+          fi
+
+          echo "name=${PKG_NAME}" >> "$GITHUB_OUTPUT"
+          echo "version=${PKG_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=${DIST_TAG}" >> "$GITHUB_OUTPUT"
+          echo "already_published=${PUBLISHED}" >> "$GITHUB_OUTPUT"
+
+      - name: Build, typecheck, test, and validate registry
+        if: steps.meta.outputs.already_published == 'false'
+        run: |
+          pnpm --filter lvcn-ui build
+          pnpm --filter lvcn-ui check-types
+          pnpm --filter lvcn-ui test
+          pnpm --filter lvcn-ui registry:check
+          pnpm --filter lvcn-ui exec node scripts/validate-all-registry-channels.cjs
+
+      - name: Publish to npm
+        if: steps.meta.outputs.already_published == 'false'
+        working-directory: packages/lvcn
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+          DIST_TAG: ${{ steps.meta.outputs.dist_tag }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "${RUNNER_TEMP}/.npmrc"
+            export NPM_CONFIG_USERCONFIG="${RUNNER_TEMP}/.npmrc"
+            npm publish --tag "$DIST_TAG" --access public --provenance
+            rm -f "${RUNNER_TEMP}/.npmrc"
+          else
+            npm publish --tag "$DIST_TAG" --access public --provenance
+          fi

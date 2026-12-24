@@ -91,7 +91,7 @@ import {
 } from "./preset-data"
 
 type PackageManager = "npm" | "pnpm" | "yarn" | "bun"
-type ExpoVersion = "54" | "57"
+type ExpoVersion = "54" | "57" | "58"
 
 const titleCase = (value: string) =>
   value
@@ -353,7 +353,7 @@ const emptySubscribe = () => () => {}
 export function CreateCustomizer({ initialConfig }: { initialConfig: PresetConfig }) {
   const [config, setConfig] = React.useState<PresetConfig>(initialConfig)
   const [selectedEngine, setSelectedEngine] = React.useState<"nativewind" | "uniwind">("nativewind")
-  const [expoVersion, setExpoVersion] = React.useState<ExpoVersion>("57")
+  const [expoVersion, setExpoVersion] = React.useState<ExpoVersion>("58")
   const [packageManager, setPackageManager] = React.useState<PackageManager>("npm")
   const [locks, setLocks] = React.useState<Partial<Record<PresetField, boolean>>>({})
   const [copied, setCopied] = React.useState(false)
@@ -859,8 +859,8 @@ export function CreateCustomizer({ initialConfig }: { initialConfig: PresetConfi
                     <span className="mb-2 block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
                       Expo SDK
                     </span>
-                    <div className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-background p-1">
-                      {(["54", "57"] as const).map((version) => {
+                    <div className="grid grid-cols-3 gap-1 rounded-xl border border-border bg-background p-1">
+                      {(["54", "57", "58"] as const).map((version) => {
                         const isSelected = expoVersion === version
                         return (
                           <button

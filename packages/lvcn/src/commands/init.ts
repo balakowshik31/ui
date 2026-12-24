@@ -7,6 +7,7 @@ import prompts from "prompts"
 import { execa } from "execa"
 import pc from "picocolors"
 import { z } from "zod"
+import expoSdks from "../../design-system/expo-sdks.json"
 
 import {
   getRegistryUrl as resolveRegistryUrl,
@@ -52,9 +53,15 @@ function getGithubRepoUrl(): string {
   return process.env.LVCN_GITHUB_URL ?? "https://github.com/IndeLabsUI/lvcn-ui.git"
 }
 
-const TEMPLATE_EXPO_VERSIONS = ["54", "57"] as const
+const TEMPLATE_EXPO_VERSIONS = ["54", "57", "58"] as const
 type TemplateExpoVersion = (typeof TEMPLATE_EXPO_VERSIONS)[number]
-const DEFAULT_TEMPLATE_EXPO_VERSION: TemplateExpoVersion = "57"
+const DEFAULT_TEMPLATE_EXPO_VERSION = (
+  TEMPLATE_EXPO_VERSIONS.includes(expoSdks.default as TemplateExpoVersion)
+    ? expoSdks.default
+    : "58"
+) as TemplateExpoVersion
+const COMPONENT_BASES = ["rn-primitives", "expo-ui"] as const
+type ComponentBase = (typeof COMPONENT_BASES)[number]
 
 // Interactive chart-color choices — mirrors the create page's chart color
 // picker by offering every PRESET_CHART_COLORS value (all 26).
@@ -77,6 +84,7 @@ export const initOptionsSchema = z.object({
   packageManager: z.enum(["npm", "yarn", "pnpm", "bun"]).optional(),
   preset: z.string().optional(),
   engine: z.enum(["nativewind", "uniwind"]).optional(),
+  base: z.enum(COMPONENT_BASES).optional(),
   expoVersion: z.enum(TEMPLATE_EXPO_VERSIONS).optional(),
   channel: z.enum(["stable", "beta"]).optional(),
 })
@@ -105,8 +113,12 @@ export const init = new Command()
     "the style engine to use (nativewind, uniwind)"
   )
   .option(
+    "--base <base>",
+    "component primitive base (rn-primitives, expo-ui). expo-ui requires Expo SDK 56+ (beta)."
+  )
+  .option(
     "--expo-version <version>",
-    "the Expo SDK template to use (54, 57)"
+    "the Expo SDK template to use (54, 57, 58)"
   )
   .option(
     "--channel <channel>",
@@ -361,7 +373,7 @@ export async function runInit(options: z.infer<typeof initOptionsSchema>) {
           name: "expoVersion",
           message: "Which Expo SDK version would you like to use?",
           choices: TEMPLATE_EXPO_VERSIONS.map((version) => ({
-            title: `Expo SDK ${version}`,
+            title: expoSdks.supported[version]?.label ?? `Expo SDK ${version}`,
             value: version,
           })),
           initial: TEMPLATE_EXPO_VERSIONS.indexOf(DEFAULT_TEMPLATE_EXPO_VERSION),
@@ -642,6 +654,12 @@ export async function runInit(options: z.infer<typeof initOptionsSchema>) {
   if (hasPackageJson) {
     console.log(pc.blue(`Initializing configurations in existing project...`))
 
+    if (options.base === "expo-ui" && !expoSdks.supported[expoVersion]?.expoUi) {
+      throw new Error(
+        `The "@expo/ui" base requires Expo SDK 56+ (selected Expo SDK ${expoVersion}). Choose Expo SDK 57 or 58, or omit --base.`
+      )
+    }
+
     // 1. Write/merge lvcn.json to existing project root
     fs.writeJsonSync(
       lvcnJsonPath,
@@ -649,6 +667,8 @@ export async function runInit(options: z.infer<typeof initOptionsSchema>) {
         $schema: "https://lvcn.vercel.app/schema.json",
         style: style,
         styleEngine: styleEngine,
+        ...(options.base ? { base: options.base } : {}),
+        expoVersion: expoVersion,
         tsx: true,
         tailwind: {
           config: "tailwind.config.js",
@@ -727,6 +747,12 @@ export async function runInit(options: z.infer<typeof initOptionsSchema>) {
   // Remove any temporary sparse clone (no-op for the local-override path).
   cleanupTemplate()
 
+  if (options.base === "expo-ui" && !expoSdks.supported[expoVersion]?.expoUi) {
+    throw new Error(
+      `The "@expo/ui" base requires Expo SDK 56+ (selected Expo SDK ${expoVersion}). Choose Expo SDK 57 or 58, or omit --base.`
+    )
+  }
+
   // Update/merge lvcn.json
   if (fs.existsSync(lvcnJsonPath)) {
     const templateLvcn = fs.readJsonSync(lvcnJsonPath)
@@ -735,6 +761,8 @@ export async function runInit(options: z.infer<typeof initOptionsSchema>) {
       styleEngine: styleEngine,
       ...(existingLvcnConfig || {}),
       style: style,
+      expoVersion: expoVersion,
+      ...(options.base ? { base: options.base } : {}),
       // Preset fields
       baseColor: baseColor,
       chartColor: chartColor,
